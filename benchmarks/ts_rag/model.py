@@ -10,7 +10,7 @@ def forecast(case, config=None):
     top_k = max(1, int(cfg.get("top_k", 5)))
     blend = float(cfg.get("retrieval_blend", 0.7))
 
-    # Standard TS-RAG baseline: global window z-score normalization without trend decoupling or spectral filtering
+    # Standard TS-RAG baseline: global window z-score normalization
     mu_x = float(np.mean(x))
     std_x = float(np.std(x)) + 1e-6
     x_norm = (x - mu_x) / std_x

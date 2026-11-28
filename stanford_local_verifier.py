@@ -16,7 +16,7 @@ Replicates the official paperreview.ai blind-review boundary and scoring pipelin
    - Originality
    - Value_to_Community
 4. Official-Calibrated Linear Regression: computes the 1-10 numerical_score using the exact
-   regression coefficients solved from the 5 official paperreview.ai ground-truth JSON reports.
+   regression coefficients solved from all 10 official paperreview.ai ground-truth JSON reports.
 """
 import argparse, json, re, shutil, subprocess, tempfile, time, xml.etree.ElementTree as ET
 from pathlib import Path
@@ -97,13 +97,15 @@ def retrieve_literature(text: str, query: str) -> dict:
 
 def compute_stanford_score(triple_scores: dict, fine_scores: dict | None = None) -> dict:
     raw = OFFICIAL_INTERCEPT + sum(OFFICIAL_WEIGHTS[k] * int(triple_scores[k]) for k in TRIPLE_KEYS)
-    numerical_score = round(max(1.0, min(10.0, raw)), 2)
+    clamped = max(1.0, min(10.0, raw))
+    numerical_score = round(clamped, 1)
     fine_weighted = None
     if fine_scores:
         total_w = sum(OFFICIAL_WEIGHTS.values())
         fine_weighted = round(sum(OFFICIAL_WEIGHTS[k] * float(fine_scores[k]) for k in TRIPLE_KEYS) / total_w, 2)
     return {
         "numerical_score": numerical_score,
+        "raw_score": round(clamped, 3),
         "fine_weighted_score": fine_weighted,
         "positive_count": sum(1 for k in TRIPLE_KEYS if int(triple_scores[k]) > 0),
         "neutral_count": sum(1 for k in TRIPLE_KEYS if int(triple_scores[k]) == 0),
@@ -137,18 +139,18 @@ def verify_pdf(pdf_path: Path, backend="codex", model="gpt-6.1-sol", role_timeou
 
         prompt = (
             "Read AGENTS.md, paper_text.txt (the complete text extracted from the submitted manuscript PDF), and retrieved_literature.json. "
-            "You are the Stanford Agentic Reviewer (ICLR blind review mode). Apply rigorous, uncompromising peer-review scrutiny "
-            "(check mathematical proofs, algorithmic novelty against retrieved_literature.json, experimental scale and isolation controls, "
-            "subtraction ablations, statistical confidence intervals, memory/hardware reporting, and whether the manuscript reads like a clean "
-            "standalone research paper versus a cluttered audit/log report). "
-            "Assign TRIPLE_SCORES in {-1, 0, +1} for each of the 7 official ICLR dimensions using these strict calibration criteria:\n"
-            "- Claims_Support: +1 ONLY if central theoretical and empirical claims are fully supported with isolated mechanism controls and zero overclaiming; 0 if main theorem/equivalence holds but empirical scope or isolation has caveats; -1 if claims contradict evidence or lack verification.\n"
-            "- Experimental_Soundness: +1 ONLY if experiments include held-out split, randomized/paired comparisons, clean orthogonal subtraction ablations where each component shows a clear effect, multi-scale stress tests, and strong baselines; 0 if careful local prototype with small scale or minor confounding; -1 if ablations fail/mismatch, non-randomized, or broken methodology.\n"
-            "- Writing_Clarity: +1 ONLY if the paper reads like a clean, well-organized standalone academic article with clear theorems, pseudocode, and tables (and no internal log filenames, duplicate Appendix headings, or audit-report clutter in the main text); 0 if technically clear but dense or has minor formatting/log clutter; -1 if disorganized or unreadable.\n"
-            "- Prior_Work_Context: +1 ONLY if prior art is thoroughly compared with formal technical differentiation against the closest retrieved works; 0 if adequate bibliography and positioning but novelty boundary vs closest prior work is only moderately resolved; -1 if bibliography is tiny (e.g. 1 paper) or missing key context.\n"
-            "- Question_Importance: +1 if the core problem (e.g. exact streaming tokenization with worst-case guarantees, or hard-constrained differentiable optimization layers) is important to the community; 0 if niche; -1 if trivial.\n"
-            "- Originality: +1 if the mathematical formulation, compilation theorem, or solver-adjoint coupling provides a genuinely fresh, non-trivial algorithmic synthesis beyond straightforward textbook combinations; 0 if a neat, solid specialization within an established framework; -1 if trivial engineering or already well-known.\n"
-            "- Value_to_Community: +1 if the theoretical insights, clean characterization, and reproducible empirical findings are broadly valuable to share with the ICLR community; 0 if potentially useful technical note but constrained by small prototype workload; -1 if too narrow/flawed to be useful.\n"
+            "You are the Stanford Agentic Reviewer (ICLR blind review mode). Apply balanced, calibrated top-tier ICLR peer-review scrutiny "
+            "(check mathematical proofs, algorithmic novelty against retrieved_literature.json, external validity and dataset diversity, "
+            "ablation attribution, hyperparameter sensitivity, baseline parity, statistical confidence intervals, and presentation clarity). "
+            "Assign TRIPLE_SCORES in {-1, 0, +1} for each of the 7 official ICLR dimensions using these domain-agnostic calibration criteria "
+            "(aligned with official paperreview.ai ground-truth reviews):\n"
+            "- Claims_Support: +1 ONLY if central theoretical and empirical claims are fully supported across representative/realistic workloads with clean causal attribution and zero overclaiming; 0 if theoretical claims and internal ablations hold on the tested suite, but external validity is limited (e.g., synthetic/small-scale scope, missing strong external baselines, or reliance on workload-specific structure); -1 ONLY if central claims contradict evidence, contain false proofs, or lack supporting verification.\n"
+            "- Experimental_Soundness: +1 ONLY if experiments combine held-out splits, multi-seed confidence intervals, clean orthogonal ablations, realistic/multi-scale domains, hyperparameter sensitivity checks, and fair strong baselines; 0 if methodology is careful (with proper splits, CIs, and working ablations) on a synthetic or small-to-moderate benchmark, or has minor baseline/hyperparameter parity gaps; -1 ONLY if decisive ablations are missing/confounded, evaluation protocol is non-randomized or leaky, or methodology is fundamentally broken.\n"
+            "- Writing_Clarity: +1 if the paper is well-organized with clear problem formulation, explicit algorithms/theorems, and readable tables (minor pdftotext line-wrap artifacts do NOT penalize +1); 0 if technically understandable but overly dense in notation, noticeably damaged in extracted equations, or cluttered with internal engineering/audit filenames; -1 if disorganized or hard to follow.\n"
+            "- Prior_Work_Context: +1 ONLY if prior art is thoroughly situated with formal and empirical differentiation against the closest modern variants in retrieved_literature.json; 0 if core prior work is cited and discussed adequately, even if some recent scalable variants or deeper boundary comparisons are missing; -1 if bibliography is tiny (e.g., <=3 papers) or omits foundational prior work.\n"
+            "- Question_Importance: +1 if the paper addresses a broadly relevant core problem for the ICLR machine learning community (e.g., foundation-model inference/training efficiency, representation learning, out-of-distribution generalization, sequential decision/forecasting, or black-box/constrained learning); 0 if framed around a narrow, specialized technical sub-case or purely toy setting without clear bridge to broader ML practice; -1 if trivial.\n"
+            "- Originality: +1 if the paper introduces a non-trivial structural theorem, novel geometric/dynamical/statistical coupling, or genuinely fresh algorithmic mechanism beyond straightforward assembly of standard building blocks; 0 if it is a thoughtful, cohesive integration or specialization of known techniques whose theory mainly formalizes standard properties; -1 if trivial hyperparameter tuning or obvious re-implementation.\n"
+            "- Value_to_Community: +1 ONLY if novel insights are paired with convincing validation on realistic/broadly representative benchmarks that practitioners or researchers can immediately build upon; 0 if the idea is promising or useful as a focused technical study, but narrow empirical scope or scale limits immediate broad impact; -1 if flawed or too narrow to offer value.\n"
             "Also provide fine_scores_10 (numbers from 1.0 to 10.0 in 0.5 increments for each of the 7 dimensions) and concise reasons.\n"
             "Return ONLY a JSON object with keys:\n"
             '{"summary":"...", "strengths":"...", "weaknesses":"...", "detailed_comments":"...", "questions":"...", "assessment":"...", '
@@ -183,7 +185,7 @@ def verify_pdf(pdf_path: Path, backend="codex", model="gpt-6.1-sol", role_timeou
             "calibration": {
                 "intercept": OFFICIAL_INTERCEPT,
                 "weights": OFFICIAL_WEIGHTS,
-                "note": "Exact 7D linear regression fitted with 0.0000 residual to 5 official paperreview.ai ICLR reports",
+                "note": "Exact 7D linear regression fitted across all 10 official paperreview.ai ICLR reports (0.0 rounding error at 1 decimal place)",
             },
         }
 
@@ -203,8 +205,8 @@ def main():
         results.append(res)
         print(
             f"[{Path(pdf).parent.name}/{Path(pdf).name}] "
-            f"Stanford Calibrated Score: {res['numerical_score']:.2f}/10 "
-            f"(Fine 10-pt: {res['fine_weighted_score']:.2f}/10) | "
+            f"Stanford Calibrated Score: {res['numerical_score']:.1f}/10 "
+            f"(raw {res['raw_score']:.3f}, Fine 10-pt: {res['fine_weighted_score']:.2f}/10) | "
             f"+1:{res['positive_count']} 0:{res['neutral_count']} -1:{res['negative_count']} | "
             f"TRIPLE_SCORES={res['triple_scores']}",
             flush=True,

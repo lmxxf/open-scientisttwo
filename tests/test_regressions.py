@@ -188,3 +188,34 @@ class IntegrityTests(unittest.TestCase):
         raw = '{"method": "Differential $dy = Z_A\\,dw$ and \\\\top"}'
         parsed = extract(raw)
         self.assertEqual(parsed['method'], r'Differential $dy = Z_A\,dw$ and \top')
+        extra = 'Note:\n{"config": {"alpha": 0.1}, "rationale": "ok"}\n{"duplicate": true}'
+        self.assertEqual(extract(extra)['config']['alpha'], 0.1)
+
+    def test_unicode_transpose_quantifiers_and_pseudocode_compile(self):
+        import shutil
+        from open_scientisttwo.manuscript import write_manuscript, render
+        tex_out = render('Formula $u = Jᵀ(JJ^⊤ + λI)⁻¹δ$, $\\forall z \\in ∅ \\lor ∃ k₀ ≥ 1$, and\n```text\nx ← Jᵀ δ ∀ i ∈ S\n```')
+        self.assertIn(r'^{\top}', tex_out)
+        self.assertIn(r'\top', tex_out)
+        self.assertIn(r'\forall', tex_out)
+        self.assertIn(r'J^T', tex_out)
+        if shutil.which('pdflatex'):
+            with tempfile.TemporaryDirectory() as d:
+                resp = dict(title='Unicode Math Test', abstract='Clean $Jᵀ u$ test.', introduction='Intro '*30,
+                            related_work='Prior '*30, methodology='Bound $∀ x₀ ∈ ℝⁿ: ‖Jᵀ x₀‖ ≤ ε′$.\n```text\nu ← Jᵀ(JJ⊤+λI)⁻¹δ\n```',
+                            experiments='Exp '*30, limitations='Lim '*20)
+                write_manuscript(d, resp, [], [], {'title': 'T', 'primary_metric': 'mse'})
+                build = json.loads((Path(d)/'pdf_build.json').read_text())
+                self.assertTrue(build['native_math'])
+                self.assertFalse(build['fallback'])
+
+    def test_expand_dois_deduplicates_and_caps(self):
+        p = Pipeline.__new__(Pipeline)
+        xml = '''<feed xmlns="http://www.w3.org/2005/Atom">
+          <entry><id>http://arxiv.org/abs/2510.11369v2</id></entry>
+          <entry><id>http://arxiv.org/abs/2602.18473v1</id></entry>
+          <entry><id>http://arxiv.org/abs/2510.11369v1</id></entry>
+        </feed>'''
+        dois = ['10.48550/arXiv.2508.10480']
+        p._expand_dois_from_xml(xml, dois, max_total=10)
+        self.assertEqual(dois, ['10.48550/arXiv.2508.10480', '10.48550/arXiv.2510.11369', '10.48550/arXiv.2602.18473'])

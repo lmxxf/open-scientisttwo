@@ -1,0 +1,22 @@
+{
+  "title": "Subject-independent multi-channel medical time-series classification",
+  "primary_metric": "mse",
+  "higher_is_better": false,
+  "arxiv_query": "id:2602.18473",
+  "seed_dois": [
+    "10.48550/arXiv.2602.18473",
+    "10.48550/arXiv.2405.19363",
+    "10.48550/arXiv.2305.10351",
+    "10.48550/arXiv.2502.04515",
+    "10.48550/arXiv.2605.05214",
+    "10.48550/arXiv.2503.15578",
+    "10.48550/arXiv.2310.06625",
+    "10.48550/arXiv.2211.14730",
+    "10.48550/arXiv.2210.02186"
+  ],
+  "coding_guidance": "Edit only model.py; never modify protected files (eval.py, data.py, task_spec.json, baseline_paper.md). Preserve run_tech_medts(bundle, config) taking bundle {'cohorts': {name: {'X_train': (N_tr, C, T), 'y_train': (N_tr,), 'X_eval': (N_ev, C, T), 'num_classes': int}}} and returning a dict mapping each cohort name in bundle['cohorts'] to {'probs': (N_ev, num_classes)} of valid class probabilities. Fit strictly on each cohort's training split without accessing held-out evaluation labels. Expose separable algorithmic sub-mechanisms as boolean switches in config for subtractive ablation.",
+  "eval_timeout": 120,
+  "metric_atol": 1e-9,
+  "metric_rtol": 1e-6,
+  "metric_description": "Subject-independent multi-channel EEG/ECG medical time-series classification across 5 clinical cohorts (APAVA, ADFTD, TDBrain, PTB-XL, and Epilepsy), reporting composite mse = 1.0 - (0.50*macro_f1 + 0.35*balanced_accuracy + 0.15*auroc), Macro-F1, Balanced Accuracy, AUROC, and paired 95% confidence intervals against PatchTST (arXiv:2211.14730), iTransformer (arXiv:2310.06625), Medformer (arXiv:2405.19363), and CoTAR/TeCh (arXiv:2602.18473)."
+}

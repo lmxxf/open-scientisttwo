@@ -1,0 +1,5 @@
+{
+  "ridge": 2.0,
+  "label_smoothing": 0.05,
+  "patch_len": 16
+}

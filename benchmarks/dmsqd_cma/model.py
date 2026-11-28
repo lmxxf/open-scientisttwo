@@ -1,4 +1,4 @@
-"""Baseline isotropic random-emitter MAP-Elites without covariance adaptation or archive-annealing thresholds."""
+"""Baseline isotropic Gaussian MAP-Elites optimizer."""
 import numpy as np
 from data import archive_cell_indices, evaluate_candidates
 

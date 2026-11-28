@@ -1,0 +1,22 @@
+{
+  "title": "Zero-shot cross-domain image quality assessment via visual-text representation alignment",
+  "primary_metric": "mse",
+  "higher_is_better": false,
+  "arxiv_query": "id:2510.11369",
+  "seed_dois": [
+    "10.48550/arXiv.2510.11369",
+    "10.48550/arXiv.2505.14460",
+    "10.48550/arXiv.2610.33203",
+    "10.48550/arXiv.2207.12396",
+    "10.48550/arXiv.2507.12687",
+    "10.48550/arXiv.2606.29162",
+    "10.48550/arXiv.2406.19247",
+    "10.48550/arXiv.2411.09007",
+    "10.48550/arXiv.2312.06995"
+  ],
+  "coding_guidance": "Edit only model.py; never modify protected files (eval.py, data.py, task_spec.json, baseline_paper.md). Preserve run_rali_iqa(bundle, config) taking bundle {'text_anchors': (K, d_t), 'anchor_scores': (K,), 'num_scenes': int, 'train': {'cls_tokens': (N_tr, d_v), 'patch_tokens': (N_tr, P, d_v), 'mos': (N_tr,), 'scene_id': (N_tr,), 'patch_quality_proxy': (N_tr, P)}, 'eval_datasets': {name: {'cls_tokens': (N, d_v), 'patch_tokens': (N, P, d_v)}}} and returning a dict mapping each dataset name in bundle['eval_datasets'] to {'quality_scores': (N,), 'quality_embeddings': (N, d_emb), 'patch_quality_scores': (N, P)}. Fit parameters strictly on bundle['train'] without using evaluation labels. Expose separable algorithmic sub-mechanisms as boolean switches in config for subtractive ablation.",
+  "eval_timeout": 120,
+  "metric_atol": 1e-9,
+  "metric_rtol": 1e-6,
+  "metric_description": "Cross-domain IQA evaluation across 7 datasets (1 source domain + 6 unseen zero-shot distortion domains), reporting composite mse = 1.0 - 0.45*mean_zero_shot_srcc - 0.35*mean_zero_shot_plcc + 0.12*excess_content_leakage - 0.08*worst_region_hit_rate, per-dataset SRCC/PLCC/RMSE, semantic scene linear probe accuracy, worst-region localization hit rate, and paired 95% confidence intervals against CLIP-IQA (arXiv:2207.12396), TRIQA (arXiv:2507.12687), and Vanilla RALI (arXiv:2510.11369)."
+}

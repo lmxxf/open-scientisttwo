@@ -36,6 +36,11 @@ for raw in [b'aaaaa',bytes(range(256)), '中文 def encode(x): return x'.encode(
         subprocess.run([sys.executable,'-c',script],cwd=ROOT/'benchmarks/inc_bpe',check=True,timeout=20)
     def test_pinet_baseline(self):
         r=run_eval('pinet_hcnn');self.assertTrue(math.isfinite(r['mse']));self.assertLess(r['eq_cv_max'],1e-10);self.assertGreaterEqual(r['cv_max'],0)
+    def test_iclr2026_remaining_four_benchmarks(self):
+        for name in ('tsae_koopman','dmsqd_cma','rali_iqa','tech_medts'):
+            r=run_eval(name)
+            self.assertTrue(math.isfinite(r['mse']),name)
+            self.assertIn('baselines',r,name)
     def test_pinet_kkt_reference_and_bad_constraints(self):
         script='''from data import instances,objective
 from eval import assess

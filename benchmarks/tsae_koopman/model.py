@@ -1,4 +1,4 @@
-"""Baseline token-independent framewise ReLU-ISTA Sparse Autoencoder (ignoring temporal/Koopman structure)."""
+"""Baseline framewise ReLU-ISTA Sparse Autoencoder."""
 import numpy as np
 
 
@@ -7,11 +7,11 @@ def run_tsae(bundle, config=None):
     D = np.asarray(bundle["D_init"], dtype=float).copy()
     D /= np.linalg.norm(D, axis=0, keepdims=True) + 1e-12
     m_dict = bundle["m_dict"]
-    lam = float(cfg.get("l1_penalty", 0.22))
-    step = float(cfg.get("ista_step", 0.18))
-    iters = max(1, int(cfg.get("ista_iterations", 15)))
+    lam = float(cfg.get("l1_penalty", 0.16))
+    L_lip = float(np.linalg.norm(D, ord=2) ** 2) + 1e-6
+    step = float(cfg.get("ista_step", 0.95 / L_lip))
+    iters = max(1, int(cfg.get("ista_iterations", 18)))
 
-    # Standard framewise ISTA without temporal graph-Laplacian smoothing or Koopman operator learning
     K_est = np.eye(m_dict, dtype=float)
     reconstructions = []
     latents = []

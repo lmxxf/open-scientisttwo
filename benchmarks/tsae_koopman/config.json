@@ -1,5 +1,4 @@
 {
-  "l1_penalty": 0.22,
-  "ista_step": 0.18,
-  "ista_iterations": 15
+  "l1_penalty": 0.16,
+  "ista_iterations": 18
 }

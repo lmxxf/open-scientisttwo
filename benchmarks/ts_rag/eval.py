@@ -137,14 +137,18 @@ def score_prediction(pred, case):
 
 
 def factorial_and_robustness_study(cases, config):
-    """Complete 2x2 factorial study ({trend_decoupling: On/Off} x {ridge_prototype_regression: On/Off}) and noise/horizon scaling."""
-    cells = [
-        ("full_selected", dict(config)),
-        ("trend_on_ridge_on_gate_off", dict(config, trend_decoupling=True, ridge_prototype_regression=True, adaptive_confidence_gating=False)),
-        ("trend_on_ridge_off_gate_off", dict(config, trend_decoupling=True, ridge_prototype_regression=False, adaptive_confidence_gating=False)),
-        ("trend_off_ridge_on_gate_off", dict(config, trend_decoupling=False, ridge_prototype_regression=True, adaptive_confidence_gating=False)),
-        ("trend_off_ridge_off_gate_off", dict(config, trend_decoupling=False, ridge_prototype_regression=False, adaptive_confidence_gating=False)),
-    ]
+    """Generic 2x2 factorial study over active boolean switches and noise scaling."""
+    active_bools = [k for k, v in (config or {}).items() if isinstance(v, bool) and v]
+    if len(active_bools) >= 2:
+        k1, k2 = active_bools[0], active_bools[1]
+        cells = [
+            ("both_active", dict(config, **{k1: True, k2: True})),
+            ("first_only", dict(config, **{k1: True, k2: False})),
+            ("second_only", dict(config, **{k1: False, k2: True})),
+            ("neither_active", dict(config, **{k1: False, k2: False})),
+        ]
+    else:
+        cells = [("full_selected", dict(config or {}))]
     factorial = {}
     for name, cfg in cells:
         mses, maes, specs = [], [], []

@@ -6,28 +6,45 @@ SECTIONS = [('introduction','Introduction'), ('related_work','Related Work'),
             ('methodology','Methodology'), ('experiments','Experiments'), ('limitations','Limitations')]
 
 _UNICODE_MATH = {
-    'α':r'\alpha ','β':r'\beta ','γ':r'\gamma ','δ':r'\delta ','ε':r'\varepsilon ','ζ':r'\zeta ',
-    'η':r'\eta ','θ':r'\theta ','ι':r'\iota ','κ':r'\kappa ','λ':r'\lambda ','μ':r'\mu ',
-    'ν':r'\nu ','ξ':r'\xi ','π':r'\pi ','ρ':r'\rho ','σ':r'\sigma ','τ':r'\tau ',
-    'υ':r'\upsilon ','φ':r'\varphi ','χ':r'\chi ','ψ':r'\psi ','ω':r'\omega ',
+    'α':r'\alpha ','β':r'\beta ','γ':r'\gamma ','δ':r'\delta ','ε':r'\varepsilon ','ϵ':r'\epsilon ','ζ':r'\zeta ',
+    'η':r'\eta ','θ':r'\theta ','ϑ':r'\vartheta ','ι':r'\iota ','κ':r'\kappa ','λ':r'\lambda ','μ':r'\mu ',
+    'ν':r'\nu ','ξ':r'\xi ','π':r'\pi ','ρ':r'\rho ','σ':r'\sigma ','ς':r'\varsigma ','τ':r'\tau ',
+    'υ':r'\upsilon ','φ':r'\varphi ','ϕ':r'\phi ','χ':r'\chi ','ψ':r'\psi ','ω':r'\omega ','ℓ':r'\ell ',
     'Γ':r'\Gamma ','Δ':r'\Delta ','Θ':r'\Theta ','Λ':r'\Lambda ','Ξ':r'\Xi ','Π':r'\Pi ',
-    'Σ':r'\Sigma ','Φ':r'\Phi ','Ψ':r'\Psi ','Ω':r'\Omega ',
-    '≤':r'\le ','≥':r'\ge ','≠':r'\ne ','≈':r'\approx ','≡':r'\equiv ','∈':r'\in ','∉':r'\notin ',
-    '⊂':r'\subset ','⊆':r'\subseteq ','∪':r'\cup ','∩':r'\cap ','→':r'\to ','←':r'\leftarrow ',
-    '↔':r'\leftrightarrow ','↦':r'\mapsto ','∞':r'\infty ','∇':r'\nabla ','∂':r'\partial ',
-    '∑':r'\sum ','∏':r'\prod ','√':r'\surd ','×':r'\times ','±':r'\pm ','·':r'\cdot ',
-    '‖':r'\| ','∥':r'\| ','⟨':r'\langle ','⟩':r'\rangle ','ℝ':r'\mathbb{R} ','ℤ':r'\mathbb{Z} ','ℕ':r'\mathbb{N} ','𝔼':r'\mathbb{E} ',
+    'Σ':r'\Sigma ','Υ':r'\Upsilon ','Φ':r'\Phi ','Ψ':r'\Ψ ','Ω':r'\Omega ',
+    '≤':r'\le ','≥':r'\ge ','≠':r'\ne ','≈':r'\approx ','≡':r'\equiv ','≜':r'\triangleq ','∼':r'\sim ','≃':r'\simeq ','≅':r'\cong ','∝':r'\propto ',
+    '∈':r'\in ','∉':r'\notin ','∋':r'\ni ','⊂':r'\subset ','⊆':r'\subseteq ','⊃':r'\supset ','⊇':r'\supseteq ','∅':r'\emptyset ',
+    '≺':r'\prec ','≻':r'\succ ','≼':r'\preceq ','≽':r'\succeq ','≪':r'\ll ','≫':r'\gg ',
+    '∪':r'\cup ','∩':r'\cap ','⊎':r'\uplus ','⊕':r'\oplus ','⊖':r'\ominus ','⊗':r'\otimes ','⊙':r'\odot ','∘':r'\circ ',
+    '∀':r'\forall ','∃':r'\exists ','∄':r'\nexists ','∧':r'\land ','∨':r'\lor ','¬':r'\lnot ',
+    '→':r'\to ','←':r'\leftarrow ','↔':r'\leftrightarrow ','↦':r'\mapsto ','⟹':r'\implies ','⟺':r'\iff ','⇒':r'\Rightarrow ','⇐':r'\Leftarrow ','⇔':r'\Leftrightarrow ',
+    '∞':r'\infty ','∇':r'\nabla ','∂':r'\partial ','∑':r'\sum ','∏':r'\prod ','∫':r'\int ','√':r'\surd ','×':r'\times ','±':r'\pm ','∓':r'\mp ','·':r'\cdot ','÷':r'\div ',
+    '‖':r'\| ','∥':r'\| ','⟨':r'\langle ','⟩':r'\rangle ','⌊':r'\lfloor ','⌋':r'\rfloor ','⌈':r'\lceil ','⌉':r'\rceil ',
+    'ℝ':r'\mathbb{R} ','ℤ':r'\mathbb{Z} ','ℕ':r'\mathbb{N} ','ℚ':r'\mathbb{Q} ','ℂ':r'\mathbb{C} ','𝔼':r'\mathbb{E} ','ℙ':r'\mathbb{P} ','𝕊':r'\mathbb{S} ',
     '□':r'\square ','■':r'\blacksquare ','∎':r'\square ',
-    '−':'-','–':'--','—':'---','⁺':'^{+}','⁻':'^{-}','⁎':'^{*}','⋆':r'\star ',
+    '⊤':r'\top ','⊥':r'\bot ','ᵀ':r'^{\top} ','⊥':r'\bot ',
+    '′':"'",'″':"''",'‴':"'''",'−':'-','–':'--','—':'---','≔':':=','≕':'=:','⁺':'^{+}','⁻':'^{-}','⁎':'^{*}','⋆':r'\star ','†':r'\dagger ',
+    '⁰':'^{0}','¹':'^{1}','²':'^{2}','³':'^{3}','⁴':'^{4}','⁵':'^{5}','⁶':'^{6}','⁷':'^{7}','⁸':'^{8}','⁹':'^{9}','ⁿ':'^{n}','ⁱ':'^{i}',
+    '₀':'_{0}','₁':'_{1}','₂':'_{2}','₃':'_{3}','₄':'_{4}','₅':'_{5}','₆':'_{6}','₇':'_{7}','₈':'_{8}','₉':'_{9}',
+    '₊':'_{+}','₋':'_{-}','₌':'_{=}','ᵢ':'_{i}','ⱼ':'_{j}','ₖ':'_{k}','ₘ':'_{m}','ₙ':'_{n}','ₚ':'_{p}','ᵣ':'_{r}','ₛ':'_{s}','ₜ':'_{t}',
 }
+_UNICODE_MATH['Ψ'] = r'\Psi '
 _UNICODE_ASCII = {k: v.strip().lstrip('\\') for k, v in _UNICODE_MATH.items()}
-_UNICODE_ASCII.update({'≤':'<=','≥':'>=','≠':'!=','≈':'~=','→':'->','←':'<-','↔':'<->','↦':'|->','×':'x','±':'+-','·':'*','⁺':'+','⁻':'-'})
+_UNICODE_ASCII.update({
+    '≤':'<=','≥':'>=','≠':'!=','≈':'~=','≡':'==','≜':':=','∼':'~','∝':' prop ',
+    '∈':' in ','∉':' not in ','⊂':' subset ','⊆':' subseteq ','⊃':' supset ','⊇':' supseteq ','∅':'{}',
+    '∪':' U ','∩':' cap ','⊕':' (+) ','⊗':' (x) ','⊙':' (*) ','∘':' o ',
+    '∀':'forall ','∃':'exists ','∧':' and ','∨':' or ','¬':'not ',
+    '→':'->','←':'<-','↔':'<->','↦':'|->','⟹':'==>','⟺':'<=>','⇒':'=>','⇐':'<=','⇔':'<=>',
+    '×':'x','±':'+-','·':'*','⁺':'+','⁻':'-','ᵀ':'^T','⊤':'^T','⊥':'_perp',
+    '‖':'||','∥':'||','⟨':'<','⟩':'>','⌊':'floor(','⌋':')','⌈':'ceil(','⌉':')','′':"'",'″':"''",
+})
 
 def _sanitize_math(s):
     return ''.join(_UNICODE_MATH.get(c, c if ord(c) < 128 else '') for c in s)
 
 def _sanitize_verbatim(s):
-    return ''.join(_UNICODE_ASCII.get(c, c if ord(c) < 128 else '?') for c in s)
+    return ''.join(_UNICODE_ASCII.get(c, c if ord(c) < 128 else '') for c in s)
 
 def escape(text):
     mapping = {'\\':r'\textbackslash{}','{':r'\{','}':r'\}','&':r'\&','%':r'\%',
@@ -71,12 +88,12 @@ def render(text, math=True):
             i += 1
             continue
         if stripped.startswith('```'):
-            out.append(r'\begin{verbatim}')
+            out.append(r'\begin{quote}\footnotesize\begin{lstlisting}[breaklines=true,columns=fullflexible,basicstyle=\ttfamily\footnotesize]')
             i += 1
             while i < len(lines) and not lines[i].strip().startswith('```'):
-                out.append(_sanitize_verbatim(lines[i]))
+                out.append(_sanitize_verbatim(lines[i]).replace(r'\end{lstlisting}', 'end_lstlisting'))
                 i += 1
-            out.append(r'\end{verbatim}')
+            out.append(r'\end{lstlisting}\end{quote}')
             i += 1
             continue
         if stripped.startswith('$$') and (stripped == '$$' or not stripped.endswith('$$')):
@@ -152,7 +169,7 @@ def write_manuscript(root, response, claims, refs, spec):
         latex=r'''\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb,booktabs,longtable,graphicx,geometry,hyperref}
+\usepackage{amsmath,amssymb,booktabs,longtable,graphicx,geometry,hyperref,listings}
 \geometry{margin=25mm}
 \hypersetup{colorlinks=true,urlcolor=blue}
 \setlength{\parskip}{6pt}

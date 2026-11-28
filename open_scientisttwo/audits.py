@@ -36,6 +36,9 @@ def _is_mocked():
     return hasattr(execute, 'assert_called') or hasattr(urllib.request.urlopen, 'assert_called')
 
 
+_LOCK_PATH = Path('/tmp/open_scientisttwo_arxiv.lock')
+
+
 def _load_disk_cache():
     if _is_mocked() or not _DISK_CACHE_PATH.exists():
         return {'lookup': {}, 'ref': {}}
@@ -49,32 +52,65 @@ def _save_disk_cache(kind, key, val):
     if _is_mocked():
         return
     try:
-        data = _load_disk_cache()
-        data.setdefault(kind, {})[key] = val
-        _DISK_CACHE_PATH.write_text(json.dumps(data, indent=2))
+        import fcntl
+        with open(_LOCK_PATH, 'a+') as lf:
+            fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+            data = _load_disk_cache()
+            data.setdefault(kind, {})[key] = val
+            tmp_p = _DISK_CACHE_PATH.with_suffix('.tmp')
+            tmp_p.write_text(json.dumps(data, indent=2))
+            tmp_p.replace(_DISK_CACHE_PATH)
     except Exception:
         pass
 
 
-def lookup(query):
-    if query in _LOOKUP_CACHE:
-        return _LOOKUP_CACHE[query]
+_LAST_ARXIV_TS = 0.0
+
+
+def lookup(query, max_results=2):
+    global _LAST_ARXIV_TS
+    eff_max = 2 if str(query).startswith('id:') else max_results
+    cache_key = query if eff_max == 2 else f'{query}::max={eff_max}'
+    if cache_key in _LOOKUP_CACHE:
+        return _LOOKUP_CACHE[cache_key]
     disk = _load_disk_cache().get('lookup', {})
-    if query in disk:
-        _LOOKUP_CACHE[query] = disk[query]
-        return disk[query]
-    url = 'https://export.arxiv.org/api/query?' + urllib.parse.urlencode({'search_query': query, 'max_results': 2})
+    if cache_key in disk:
+        _LOOKUP_CACHE[cache_key] = disk[cache_key]
+        return disk[cache_key]
+    url = 'https://export.arxiv.org/api/query?' + urllib.parse.urlencode({'search_query': query, 'max_results': eff_max})
     last_err = None
-    for attempt in range(2):
+    max_tries = 1 if _is_mocked() else 5
+    for attempt in range(max_tries):
+        if _is_mocked():
+            try:
+                res = execute(['curl', '--fail', '--silent', '--show-error', '--max-time', '15', url], '/tmp', 20)
+                _LOOKUP_CACHE[cache_key] = res
+                return res
+            except Exception as exc:
+                raise exc
+        import fcntl, time as _t
         try:
-            res = execute(['curl', '--fail', '--silent', '--show-error', '--max-time', '12', url], '/tmp', 16)
-            _LOOKUP_CACHE[query] = res
-            _save_disk_cache('lookup', query, res)
+            with open(_LOCK_PATH, 'a+') as lf:
+                fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+                # Re-check disk cache in case sibling worker just fetched it
+                disk_now = _load_disk_cache().get('lookup', {})
+                if cache_key in disk_now:
+                    _LOOKUP_CACHE[cache_key] = disk_now[cache_key]
+                    return disk_now[cache_key]
+                lf.seek(0)
+                last_global = float((lf.read() or '0').strip() or 0.0)
+                gap = 3.2 - (_t.time() - last_global)
+                if gap > 0:
+                    _t.sleep(gap)
+                res = execute(['curl', '-A', 'open-scientisttwo-academic-verifier/2.0', '--fail', '--silent', '--show-error', '--max-time', '20', url], '/tmp', 25)
+                lf.seek(0); lf.truncate(); lf.write(f'{_t.time():.3f}'); lf.flush()
+            _LOOKUP_CACHE[cache_key] = res
+            _save_disk_cache('lookup', cache_key, res)
             return res
         except Exception as exc:
             last_err = exc
-            if attempt == 0 and not _is_mocked():
-                import time as _t; _t.sleep(1.5)
+            if attempt + 1 < max_tries:
+                _t.sleep(8.0 * (attempt + 1))
     raise last_err
 
 
@@ -97,7 +133,7 @@ def reference(doi):
         pub = (entry.findtext('a:published', '', ns) or '')[:4]
         summary = ' '.join((entry.findtext('a:summary', '', ns) or '').split())
         res = dict(doi=doi, title=' '.join(entry.findtext('a:title', '', ns).split()), url='https://arxiv.org/abs/'+identifier,
-                   authors=', '.join(authors[:4]) + (' et al.' if len(authors) > 4 else ''), year=pub, abstract=summary[:900])
+                   authors=', '.join(authors[:4]) + (' et al.' if len(authors) > 4 else ''), year=pub, abstract=summary[:1800])
         _REF_CACHE[key] = res
         _save_disk_cache('ref', key, res)
         return res
@@ -106,8 +142,12 @@ def reference(doi):
         message = json.load(response)['message']
     c_authors = [' '.join(filter(None, [a.get('given', ''), a.get('family', '')])).strip() for a in message.get('author', [])]
     c_year = str(message.get('issued', {}).get('date-parts', [['']])[0][0] or '')
+    c_abs = re.sub(r'<[^>]+>', ' ', message.get('abstract', '') or '')
+    c_abs = ' '.join(c_abs.split())[:1800]
     res = {'doi': message['DOI'], 'title': message['title'][0], 'url': url,
            'authors': ', '.join(c_authors[:4]) + (' et al.' if len(c_authors) > 4 else ''), 'year': c_year}
+    if c_abs:
+        res['abstract'] = c_abs
     _REF_CACHE[key] = res
     _save_disk_cache('ref', key, res)
     return res

@@ -18,19 +18,35 @@ def execute(command, cwd, timeout=120, input=None):
     return out
 
 
+def _fix_latex_escapes(s):
+    def _fix_escape(m):
+        slashes, nxt = m.group(1), m.group(2)
+        if len(slashes) % 2 == 1 and nxt not in '"\\/bfnrtu':
+            return slashes + '\\' + nxt
+        return m.group(0)
+    return re.sub(r'(\\+)(.)', _fix_escape, s)
+
+
 def extract(text):
     text = text.strip()
     if text.startswith('```'):
-        text = '\n'.join(text.splitlines()[1:-1])
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        def _fix_escape(m):
-            slashes, nxt = m.group(1), m.group(2)
-            if len(slashes) % 2 == 1 and nxt not in '"\\/bfnrtu':
-                return slashes + '\\' + nxt
-            return m.group(0)
-        return json.loads(re.sub(r'(\\+)(.)', _fix_escape, text))
+        lines = text.splitlines()
+        end_fence = next((idx for idx in range(1, len(lines)) if lines[idx].strip().startswith('```')), len(lines))
+        text = '\n'.join(lines[1:end_fence]).strip()
+    decoder = json.JSONDecoder()
+    for candidate in (text, _fix_latex_escapes(text)):
+        try:
+            return json.loads(candidate)
+        except json.JSONDecodeError:
+            brace = candidate.find('{')
+            if brace != -1:
+                try:
+                    obj, _ = decoder.raw_decode(candidate, brace)
+                    if isinstance(obj, dict):
+                        return obj
+                except json.JSONDecodeError:
+                    pass
+    return json.loads(_fix_latex_escapes(text))
 
 
 class CodexRunner:
