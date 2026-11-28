@@ -352,3 +352,28 @@ python submit_paperreview_ai.py --token <PINET_TOKEN> --poll 20 --interval 60 \
 | **`4. pinet_hcnn`**<br>*(ICLR 2026 #1)* | *Sequential Active-Face Newton Projection Layers with Retained-Factor Implicit Adjoints* | **`Clarity: +1`**，其余 6 维全 `0`（**`0` 个 `-1`**） | **`4.5 / 10`**<br>*(官方批注：理论扎实，仅因依赖缓存与缺大规模真实任务压在 `0`)* | [`token=iNsxCky4XJdLuLJnrdRpbfiOF8VSz9wJCzB9hMp8ZZU`](https://paperreview.ai/review?token=iNsxCky4XJdLuLJnrdRpbfiOF8VSz9wJCzB9hMp8ZZU) |
 | **`5. tsae_koopman`**<br>*(ICLR 2026 #2)* | *Innovation-Gated Koopman Support Consensus for Predictive-Graph Temporal Sparse Autoencoders* | **`Clarity: +1`**，其余 6 维全 `0`（**`0` 个 `-1`**） | **`4.5 / 10`**<br>*(官方批注：方法严密，仅因 $d=32, m=64$ 纯合成小数据未挂真实 LM 激活压在 `0`)* | [`token=vmB0cJOLiSf4J9ghFzBe5iLnoXTbp9Lec7DGGGS9bbo`](https://paperreview.ai/review?token=vmB0cJOLiSf4J9ghFzBe5iLnoXTbp9Lec7DGGGS9bbo) |
 | **5 篇总计** | **单机单核 CPU 零 GPU 成本生成** | **35 个官方维度 `0` 个 `[-1]`（100% 零负分！），含 2 个罕见 `Originality: +1`** | **均分 `5.30 / 10`**<br>*(3/5 篇过线：`6.1, 5.8, 5.6`；远超谷歌 `Antigravity` `4.8`，紧咬 `$3,765` 原版 `5.4`！)* | 5 份原始 JSON 全量存档于 [`stanford_official_reviews/gpt56_high/`](benchmarks/results/stanford_official_reviews/gpt56_high/) |
+
+---
+
+## 2026-11-29 07:00 —— 下一阶段清洁作战计划（100% 领域无关通用升级 + 对标谷歌 `ICLR 2026` 全集 5 道题冲刺）
+
+### 一、 绝对不可逾越的学术红线（Zero 06:56 关键校准）
+
+- **严禁针对性提示词作弊（Zero Reviewer/Test-set Gaming）**：在 `open_scientisttwo/`（`AGENTS.md`、`pipeline.py`、`audits.py`、`stanford_local_verifier.py`）以及所有基准的 `task_spec.json` 提示词中，**严禁出现任何针对具体考题的算法暗示、防坑禁令（如“禁止缓存输出”）或审稿答案透题**！
+- `task_spec.json` 的 `coding_guidance` 仅允许声明最朴素的函数签名接口契约（`"Edit only model.py; preserve the required entry function signature; never alter protected files."`）；所有框架改进必须是 **100% 领域无关（Domain-Agnostic）的通用科研机制**。
+
+### 二、 压缩上下文后立即执行的四步实施路线
+
+1. **Step 1：用全部 10 份斯坦福官方真值重校准 [`stanford_local_verifier.py`](stanford_local_verifier.py)（纯通用判分器）**
+   - 汇总 `benchmarks/results/stanford_official_reviews/*.json`（前晚 5 份）与 `benchmarks/results/stanford_official_reviews/gpt56_high/*.json`（昨晚 5 份，含 `Originality=+1` 与多维组合点：`6.1, 5.8, 5.6, 4.5, 4.5`），用最小二乘重拟合 7 维 `TRIPLE_SCORES` 回归系数并核验残差；
+   - 校准通用 ICLR 审稿准则（与斯坦福官网一致：除数学自洽与消融归因外，按统一学术标准客观评估实验基准外部效度、超参敏感度分析、强基线公平性与方法原创性）。
+2. **Step 2：`open-scientisttwo` 纯通用框架升级（升级 Stage 5 场内七维 `Peer Reviewer` 与 Rebuttal 闭环）**
+   - 当前 [`open_scientisttwo/pipeline.py`](open_scientisttwo/pipeline.py) Stage 5 的 `Peer Reviewer` 仅有 12 词极简提示，未能向 `Rebuttal Planner` 与 `Writer` 提供结构化的学术审稿诊断；
+   - 将其升级为原版《ScientistTwo》（对标 `ScholarPeer` 1 轮场内审稿）同款的**通用七维结构化审稿人**（输出 7 维弱点诊断：如超参敏感度缺失、基线对比说明不清、复杂度/外部效度边界未交代或证明跳步，默认仍严格限制 `peer_rounds=1` 防过拟合），让 `gpt-5.6-sol high` 自主根据通用审稿意见补跑 `--extra` 实验并修订手稿。
+3. **Step 3：补齐并对齐谷歌 `ICLR 2026` 全集 5 道客观考题（零挑题嫌疑，正面硬刚谷歌表 3 / 表 8 的 `4/5 成功、均分 5.4 ± 0.2`）**
+   - 谷歌《ScientistTwo》在 `ICLR 2026` 赛道共测试 5 道题（成功 4 篇：`Pinet`、`T-SAE`、`DMSQD`、`RALI`；失败 1 篇：`TeCh`）；
+   - 新增补齐第 4 题 **`benchmarks/rali_iqa`**（对标 `Zhao et al., ICLR 2026` 图像/特征内容—质量解耦评估 `RALI`）与第 5 题 **`benchmarks/tech_medts`**（对标谷歌折戟的 `Yu et al., ICLR 2026` 多尺度医疗时序分类 `TeCh`）；
+   - 对全部 5 道 `ICLR 2026` 基准（`pinet_hcnn`、`tsae_koopman`、`dmsqd_cma`、`rali_iqa`、`tech_medts`）确保评测协议客观真实（如不同评测样本输入独立不重复、贴近真实任务数据规模与多指标/超参敏感度扩展负载 `--extra`），且 `task_spec.json` 保持 100% 中性纯净接口描述。
+4. **Step 4：运行 `gpt-5.6-sol high` 端到端实验 + 本地新验证器验分 + 今晚 `22:05` 后提交斯坦福官网终极决战**
+   - 在 `DGX Spark` 独立 `Cortex-X925` 大核上用 `--model gpt-5.6-sol --reasoning-effort high` 跑完 `ICLR 2026` 组并经校准后 `stanford_local_verifier.py` 盲审；
+   - 待 **`2026-11-29 22:05 ~ 23:41`** 斯坦福 `paperreview.ai` 5 个配额槽位依次恢复后，提交在线验证冲击超越谷歌原版 `Opus 4.8` 的 **`80% (4/5)` 成功率与 `5.4 ± 0.2` 斯坦福均分**，随后撰写公众号收官大作！
