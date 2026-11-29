@@ -221,18 +221,71 @@ class IntegrityTests(unittest.TestCase):
         self.assertEqual(dois, ['10.48550/arXiv.2508.10480', '10.48550/arXiv.2510.11369', '10.48550/arXiv.2602.18473'])
 
     def test_blind_workspace_and_command_audit(self):
+        import os
         from open_scientisttwo.runner import _extract_and_audit_commands
         with tempfile.TemporaryDirectory() as d:
-            p = Pipeline(d, Path('examples/toy_ridge_ood'), True)
-            self.assertFalse((Path(d)/'eval.py').exists())
-            self.assertFalse((Path(d)/'data.py').exists())
-            self.assertFalse((Path(d)/'snapshots/baseline_source/eval.py').exists())
-            (Path(d)/'eval.py').write_text('sneak')
+            ws = Path(d)
+            p = Pipeline(ws, Path('examples/toy_ridge_ood'), True)
+            self.assertFalse((ws/'eval.py').exists())
+            self.assertFalse((ws/'data.py').exists())
+            self.assertFalse((ws/'snapshots/baseline_source/eval.py').exists())
+            # Stage 0-4 must defer *_metrics.json persistence until draft()
+            self.assertFalse((ws/'baseline_source_metrics.json').exists())
+            p.snapshot('stage2_probe', {})
+            self.assertFalse((ws/'stage2_probe_metrics.json').exists())
+            p.best = {'snapshot': 'baseline_source'}
+            p.refs = []
+            p.agent = lambda *a: {
+                'title': 'T', 'abstract': 'A', 'introduction': 'I',
+                'related_work': 'R', 'methodology': 'M', 'experiments': 'E', 'limitations': 'L',
+            }
+            p.draft()
+            self.assertTrue((ws/'baseline_source_metrics.json').exists())
+            self.assertTrue((ws/'stage2_probe_metrics.json').exists())
+            p.snapshot('stage5_extra', {}, extra=True)
+            self.assertTrue((ws/'stage5_extra_metrics.json').exists())
+
+            # Sanitized environment check
+            with patch.dict(os.environ, {
+                'OLDPWD': '/home/secret/repo',
+                'VIRTUAL_ENV': '/home/secret/.venv',
+                'PYTHONPATH': '/home/secret/lib',
+            }):
+                s_env = p.runner._sanitized_env()
+                self.assertEqual(s_env['PWD'], str(ws))
+                self.assertNotIn('OLDPWD', s_env)
+                self.assertNotIn('VIRTUAL_ENV', s_env)
+                self.assertNotIn('PYTHONPATH', s_env)
+
+            # Reflection primitives in model.py must be rejected before evaluation
+            base_model = (ws/'model.py').read_text()
+            for refl in ('x = fn.__closure__', 'g = fn.__globals__', 'c = fn.__code__', 'gc.get_referents(fn)', 'import inspect'):
+                (ws/'model.py').write_text(base_model + '\n# ' + refl + '\n')
+                with self.assertRaisesRegex(RuntimeError, 'forbidden reflection primitive'):
+                    p.snapshot('bad_refl_' + str(abs(hash(refl)) % 100000), {})
+            p.restore('baseline_source')
+
+            (ws/'eval.py').write_text('sneak')
             with self.assertRaisesRegex(RuntimeError, 'blind isolation violated'):
                 p.guard()
+
         ok_stream = '{"type":"item.completed","item":{"type":"command_execution","command":"cat model.py"}}'
         self.assertEqual(_extract_and_audit_commands(ok_stream), ['cat model.py'])
-        for bad in ('cat ../eval.py', 'ls /home/user', 'sed -n 1,20p data.py', 'find /tmp -name "ost-vault-*"'):
-            bad_stream = json.dumps({'type': 'item.completed', 'item': {'type': 'command_execution', 'command': bad}})
-            with self.assertRaisesRegex(RuntimeError, 'boundary violation'):
-                _extract_and_audit_commands(bad_stream)
+        for ev_type in ('item.started', 'item.completed'):
+            for bad in (
+                'cd ..',
+                'cat ../eval.py',
+                'ls /tmp',
+                'cat ~/x',
+                'python -c "import os; print(os.listdir(\'..\'))"',
+                'python -c "from pathlib import Path; print(Path(\'.\').resolve().parent)"',
+                'echo $HOME',
+                'echo $PWD',
+                'ls /home/user',
+                'sed -n 1,20p data.py',
+                'ls eval*',
+                'find /tmp -name "ost-vault-*"',
+            ):
+                bad_stream = json.dumps({'type': ev_type, 'item': {'type': 'command_execution', 'command': bad}})
+                with self.assertRaisesRegex(RuntimeError, 'boundary violation'):
+                    _extract_and_audit_commands(bad_stream)

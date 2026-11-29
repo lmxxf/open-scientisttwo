@@ -36,8 +36,53 @@ def baseline_map_elites(task, sigma=0.35):
     return dict(archive_q=aq, archive_x=ax)
 
 
-def baseline_sep_cma_mae(task, archive_lr=0.05):
-    return optimize_qd(task, {"archive_lr": archive_lr, "sigma_scale": 0.38})
+def baseline_sep_cma_mae(task, archive_lr=0.05, sigma_scale=0.38):
+    rng = np.random.default_rng(int(task["seed"]))
+    d = int(task["dim"])
+    g = int(task["grid_size"])
+    gens = int(task["budget_generations"])
+    batch = int(task["batch_size"])
+    lb = float(task["lower_bound"])
+    ub = float(task["upper_bound"])
+    evaluate_fn = task["evaluate_fn"]
+    sigma = sigma_scale * math.sqrt(32.0 / max(d, 16))
+
+    aq = np.full((g, g), -np.inf, dtype=float)
+    t_grid = np.zeros((g, g), dtype=float)
+    ax = np.zeros((g, g, d), dtype=float)
+    mean = np.zeros(d, dtype=float)
+    diag_cov = np.ones(d, dtype=float)
+    mu = max(1, batch // 2)
+    weights = np.log(mu + 0.5) - np.log(np.arange(1, mu + 1))
+    weights /= np.sum(weights)
+    c_cov = 2.0 / (d + 6.0)
+
+    for _ in range(gens):
+        std_vec = sigma * np.sqrt(diag_cov)
+        Z = rng.normal(0.0, 1.0, size=(batch, d))
+        X = np.clip(mean[None, :] + Z * std_vec[None, :], lb, ub)
+        quals, desc = evaluate_fn(X)
+        rows, cols = archive_cell_indices(desc, g)
+        deltas = np.empty(batch, dtype=float)
+        for idx in range(batch):
+            r, c = int(rows[idx]), int(cols[idx])
+            thresh = t_grid[r, c]
+            q_val = float(quals[idx])
+            deltas[idx] = q_val - thresh
+            if q_val > aq[r, c]:
+                aq[r, c] = q_val
+                ax[r, c] = X[idx]
+            if q_val > thresh:
+                t_grid[r, c] = (1.0 - archive_lr) * thresh + archive_lr * q_val
+        order = np.argsort(deltas)[::-1][:mu]
+        if deltas[order[0]] > 0.0:
+            z_sel = Z[order]
+            diag_cov = np.clip((1.0 - c_cov) * diag_cov + c_cov * (weights @ (z_sel ** 2)), 0.15, 4.0)
+            mean = np.clip(weights @ X[order], lb, ub)
+        else:
+            mean = rng.uniform(0.32 * lb, 0.32 * ub, size=d)
+            diag_cov = np.ones(d, dtype=float)
+    return dict(archive_q=aq, archive_x=ax)
 
 
 def baseline_lm_ma_mae(task, archive_lr=0.05, rank_m=4):

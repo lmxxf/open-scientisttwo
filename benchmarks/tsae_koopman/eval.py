@@ -89,11 +89,42 @@ def baseline_gated_sae(bundle, k=8):
     return dict(D_est=D, reconstructions=recons, latents=lats)
 
 
-def baseline_laplacian_tsae(bundle):
-    return run_tsae(
-        _clone_public_bundle(bundle),
-        {"l1_penalty": 0.12, "temporal_smoothness": 0.12, "ista_iterations": 24, "dict_steps": 4},
-    )
+def baseline_laplacian_tsae(bundle, lam=0.12, gamma=0.12, iters=24, dict_steps=4, dict_lr=0.30):
+    def _norm_cols(M):
+        return M / (np.linalg.norm(M, axis=0, keepdims=True) + 1e-12)
+
+    def _encode(X, D, n_it):
+        st = _lip_step(D, extra_curv=4.0 * max(0.0, gamma))
+        Z = np.maximum(0.0, X @ D) * 0.25
+        T = Z.shape[0]
+        for _ in range(n_it):
+            grad = (Z @ D.T - X) @ D
+            if gamma > 0.0 and T > 1:
+                lap = np.zeros_like(Z)
+                if T > 2:
+                    lap[1:-1] = 2.0 * Z[1:-1] - Z[:-2] - Z[2:]
+                lap[0] = Z[0] - Z[1]
+                lap[-1] = Z[-1] - Z[-2]
+                grad = grad + gamma * lap
+            Z = np.maximum(0.0, Z - st * grad - st * lam)
+        return Z
+
+    D = _norm_cols(np.asarray(bundle["D_init"], dtype=float).copy())
+    for _ in range(dict_steps):
+        G = np.zeros_like(D)
+        H_diag = np.full(D.shape[1], 1e-2, dtype=float)
+        for X in bundle["train_sequences"]:
+            Z = _encode(X, D, max(6, iters // 2))
+            G += (X - Z @ D.T).T @ Z
+            H_diag += np.sum(Z ** 2, axis=0)
+        D = _norm_cols(D + dict_lr * (G / H_diag[None, :]))
+
+    recons, lats = [], []
+    for X in bundle["eval_sequences"]:
+        Z = _encode(X, D, iters)
+        recons.append(Z @ D.T)
+        lats.append(Z)
+    return dict(D_est=D, reconstructions=recons, latents=lats)
 
 
 def evaluate_solution(sol, public_bundle, private_oracle):

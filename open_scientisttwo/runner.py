@@ -3,9 +3,9 @@ import json, os, re, signal, subprocess, time
 from pathlib import Path
 
 
-def execute(command, cwd, timeout=120, input=None):
+def execute(command, cwd, timeout=120, input=None, env=None):
     proc = subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, text=True, start_new_session=True)
+                            stderr=subprocess.PIPE, text=True, start_new_session=True, env=env)
     try:
         out, err = proc.communicate(input, timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -50,7 +50,20 @@ def extract(text):
 
 
 _FORBIDDEN_CMD_RE = re.compile(
-    r'(?:^|[\s\'"=/])(?:\.\.(?:/|$)|/home/|benchmarks/|open-scientisttwo|ost-vault-|eval\.py\b|data\.py\b)'
+    r'(?:'
+    r'(?<!\.)\.\.(?:$|[\s/\'";&|)\]])'
+    r'|(?:^|[\s\'"=(])/home/'
+    r'|(?:^|[\s\'"=(])/tmp\b'
+    r'|(?:^|[\s\'"=(])~(?:/|$|\s|\'|")'
+    r'|\$(?:\{)?(?:HOME|PWD|OLDPWD|VIRTUAL_ENV)\b'
+    r'|\b(?:eval|data)\S*\.py'
+    r'|\b(?:eval|data)\*'
+    r'|open-scientisttwo'
+    r'|benchmarks/'
+    r'|ost-vault-'
+    r'|os\.listdir\s*\(\s*[\'"]\.\.'
+    r'|\.parent\b'
+    r')'
 )
 
 
@@ -65,11 +78,13 @@ def _extract_and_audit_commands(jsonl_stdout):
         except Exception:
             continue
         item = ev.get('item') or {}
-        if ev.get('type') == 'item.completed' and item.get('type') == 'command_execution':
+        if item.get('type') == 'command_execution':
             cmd_str = str(item.get('command', ''))
-            commands.append(cmd_str)
             if _FORBIDDEN_CMD_RE.search(cmd_str):
                 raise RuntimeError(f'I2 workspace boundary violation in shell command: {cmd_str[:200]}')
+            if ev.get('type') == 'item.completed' or cmd_str not in commands:
+                if cmd_str not in commands:
+                    commands.append(cmd_str)
     return commands
 
 
@@ -79,6 +94,13 @@ class CodexRunner:
         self.backend, self.model, self.timeout, self.custom = backend, model, timeout, custom
         self.reasoning_effort = reasoning_effort
         self.count = 0
+
+    def _sanitized_env(self):
+        env = dict(os.environ)
+        for key in ('PWD', 'OLDPWD', 'VIRTUAL_ENV', 'PYTHONPATH'):
+            env.pop(key, None)
+        env['PWD'] = str(self.root)
+        return env
 
     def role(self, role, instruction):
         self.guard()
@@ -108,8 +130,9 @@ class CodexRunner:
         executed_cmds = []
         error = None
         status = 'failed'
+        clean_env = self._sanitized_env()
         try:
-            stdout = execute(cmd, self.root, self.timeout)
+            stdout = execute(cmd, self.root, self.timeout, env=clean_env)
             if self.backend == 'codex':
                 executed_cmds = _extract_and_audit_commands(stdout)
             answer = output.read_text() if self.backend == 'codex' else stdout

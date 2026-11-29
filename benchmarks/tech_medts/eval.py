@@ -99,8 +99,37 @@ def baseline_medformer(bundle):
     return out
 
 
-def baseline_cotar_tech(bundle):
-    return run_tech_medts(_clone_bundle(bundle), {"ridge": 2.0, "label_smoothing": 0.05, "patch_len": 16})
+def baseline_cotar_tech(bundle, ridge=2.0, smooth=0.05, patch_len=16):
+    def _feat_cotar(X):
+        X = np.asarray(X, dtype=float)
+        Xn = (X - np.mean(X, axis=-1, keepdims=True)) / (np.std(X, axis=-1, keepdims=True) + 1e-6)
+        N, C, T = Xn.shape
+        n_patches = max(1, T // patch_len)
+        Xp = Xn[:, :, :n_patches * patch_len].reshape(N, C, n_patches, patch_len)
+        core_patches = np.mean(Xp, axis=1)
+        core_series = np.mean(Xn, axis=1)
+        redist = Xp - core_patches[:, None, :, :]
+        f_c_mean = np.mean(core_patches, axis=1)
+        f_c_std = np.std(core_patches, axis=1)
+        c_spec = np.abs(np.fft.rfft(core_series, axis=-1))[:, 1:min(17, T // 2 + 1)]
+        ch_spec = np.mean(np.abs(np.fft.rfft(Xn, axis=-1))[:, :, 1:min(13, T // 2 + 1)], axis=1)
+        f_r_energy = np.mean(redist ** 2, axis=(2, 3))
+        f_r_pstd = np.std(np.sqrt(np.mean(redist ** 2, axis=-1) + 1e-8), axis=2)
+        return np.hstack([f_c_mean, f_c_std, c_spec, ch_spec, f_r_energy, f_r_pstd])
+
+    out = {}
+    for c_name, ch in bundle["cohorts"].items():
+        out[c_name] = {
+            "probs": _fit_linear_head(
+                _feat_cotar(ch["X_train"]),
+                ch["y_train"],
+                _feat_cotar(ch["X_eval"]),
+                ch["num_classes"],
+                ridge=ridge,
+                smooth=smooth,
+            )
+        }
+    return out
 
 
 def evaluate_predictions(preds, bundle, eval_labels):

@@ -111,9 +111,88 @@ for p, ref, cert in instances('subset', 'test', True):
                 self.assertTrue((ws / 'public_api.py').exists(), name)
                 self.assertFalse((ws / 'eval.py').exists(), name)
                 self.assertFalse((ws / 'data.py').exists(), name)
+                self.assertFalse((ws / 'baseline_source_metrics.json').exists(), name)
                 val = p.snapshot('check_sub', p.baseline_config, mode='subset')
+                self.assertFalse((ws / 'check_sub_metrics.json').exists(), name)
                 self.assertTrue(math.isfinite(val), name)
                 p.guard()
+
+    def test_baselines_immutable_when_model_changes(self):
+        trivial_models = {
+            'tsae_koopman': (
+                'import numpy as np\n'
+                'def run_tsae(bundle, config=None):\n'
+                ' d, m = bundle["d_in"], bundle["m_dict"]\n'
+                ' D = np.ones((d, m)) / (d ** 0.5)\n'
+                ' rec = [np.zeros_like(x) for x in bundle["eval_sequences"]]\n'
+                ' lat = [np.zeros((len(x), m)) for x in bundle["eval_sequences"]]\n'
+                ' return {"D_est": D, "reconstructions": rec, "latents": lat}\n'
+            ),
+            'dmsqd_cma': (
+                'import numpy as np\n'
+                'def optimize_qd(task, config=None):\n'
+                ' g, d = task["grid_size"], task["dim"]\n'
+                ' return {"archive_q": np.full((g, g), -np.inf), "archive_x": np.zeros((g, g, d))}\n'
+            ),
+            'rali_iqa': (
+                'import numpy as np\n'
+                'def run_rali_iqa(bundle, config=None):\n'
+                ' return {k: {"quality_scores": np.zeros(len(v["cls_tokens"]))} for k, v in bundle["eval_datasets"].items()}\n'
+            ),
+            'tech_medts': (
+                'import numpy as np\n'
+                'def run_tech_medts(bundle, config=None):\n'
+                ' return {k: {"probs": np.full((len(v["X_eval"]), v["num_classes"]), 1.0 / v["num_classes"])} for k, v in bundle["cohorts"].items()}\n'
+            ),
+            'ts_rag': (
+                'import numpy as np\n'
+                'def forecast(case, config=None):\n'
+                ' return np.zeros(case["horizon"], dtype=float)\n'
+            ),
+        }
+        for name, stub in trivial_models.items():
+            orig = run_eval(name)
+            with tempfile.TemporaryDirectory() as d:
+                shutil.copytree(ROOT / 'benchmarks' / name, d, dirs_exist_ok=True)
+                Path(d, 'model.py').write_text(stub)
+                mod = evaluate(d, 'subset')
+            self.assertNotEqual(orig['mse'], mod['mse'], name)
+            self.assertEqual(set(orig['baselines'].keys()), set(mod['baselines'].keys()), name)
+            for b_key in orig['baselines']:
+                b_orig = {k: v for k, v in orig['baselines'][b_key].items() if not k.startswith('paired_delta')}
+                b_mod = {k: v for k, v in mod['baselines'][b_key].items() if not k.startswith('paired_delta')}
+                self.assertEqual(b_orig, b_mod, f'{name}:{b_key}')
+
+        # pinet_hcnn: deterministic KKT/feasibility baseline metrics must match 100% identically
+        orig_pinet = run_eval('pinet_hcnn')
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(ROOT / 'benchmarks/pinet_hcnn', d, dirs_exist_ok=True)
+            Path(d, 'model.py').write_text(
+                'import numpy as np\n'
+                'def solve(problem, config):\n'
+                ' return -1e-4 * np.asarray(problem["q"], dtype=float)\n'
+            )
+            mod_pinet = evaluate(d, 'subset')
+        self.assertGreater(mod_pinet['mse'], orig_pinet['mse'] + 10.0)
+        for b_key in orig_pinet['baselines']:
+            for det_field in ('rs_mean', 'cv_max', 'kkt_certified_residual_max'):
+                self.assertEqual(orig_pinet['baselines'][b_key][det_field], mod_pinet['baselines'][b_key][det_field], b_key)
+            self.assertLess(mod_pinet['baselines'][b_key]['mse'], 1.0)
+
+        # inc_bpe: slowing down model.py must not contaminate timing baselines
+        orig_bpe = run_eval('inc_bpe')
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(ROOT / 'benchmarks/inc_bpe', d, dirs_exist_ok=True)
+            slow_src = (ROOT / 'benchmarks/inc_bpe/model.py').read_text() + '\n'
+            slow_src = slow_src.replace(
+                '        self.state = self.ac.step(self.state, byte)',
+                '        for _ in range(80): pass\n        self.state = self.ac.step(self.state, byte)',
+            )
+            Path(d, 'model.py').write_text(slow_src)
+            mod_bpe = evaluate(d, 'subset')
+        self.assertGreater(mod_bpe['mse'], orig_bpe['mse'] * 1.5)
+        for b_key in orig_bpe['baselines']:
+            self.assertAlmostEqual(orig_bpe['baselines'][b_key]['mse'], mod_bpe['baselines'][b_key]['mse'], delta=orig_bpe['baselines'][b_key]['mse'] * 0.6)
 
     def test_zero_oracle_leakage_in_public_inputs(self):
         # 1. tsae_koopman

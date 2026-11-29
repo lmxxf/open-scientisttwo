@@ -1,10 +1,14 @@
 """Six-stage research state machine; selection uses validation, never final test."""
-import argparse, hashlib, json, shutil, tempfile, subprocess, time
+import argparse, hashlib, json, re, shutil, tempfile, subprocess, time
 from pathlib import Path
 from .runner import CodexRunner
 from .spec import load_spec, better
 from .manuscript import write_manuscript
 from .audits import hashes, protect, evaluate, lookup, reference, verify_claims, StanfordAgenticReviewer
+
+_FORBIDDEN_REFLECTION_RE = re.compile(
+    r'(?:\b__closure__\b|\b__globals__\b|\b__code__\b|\bgc\.get_referents\b|\bimport\s+inspect\b|\bfrom\s+inspect\b)'
+)
 
 
 def save(path, obj):
@@ -65,6 +69,8 @@ class Pipeline:
         self.runner = CodexRunner(self.root, self.guard, backend=backend, custom=custom, model=model, timeout=timeout, reasoning_effort=reasoning_effort)
         self.claims, self.history, self.successes = [], [], []
         self.snapshots = {}
+        self._metrics_store = {}
+        self._writing_phase = False
         self.baseline_config = json.loads((self.source/'config.json').read_text()) if (self.source/'config.json').exists() else {}
         self.snapshot('baseline_source', self.baseline_config)
         subprocess.run(['git', 'init', '-q'], cwd=self.root, check=True)
@@ -95,6 +101,9 @@ class Pipeline:
             shutil.copy2(self.root/'public_api.py', folder/'public_api.py')
         save(folder/'config.json', config)
 
+        if _FORBIDDEN_REFLECTION_RE.search((folder/'model.py').read_text(errors='replace')):
+            raise RuntimeError('I2 forbidden reflection primitive in model.py')
+
         with tempfile.TemporaryDirectory(prefix='ost-vault-') as vdir:
             vp = Path(vdir)
             for fname, raw in self._vault_files.items():
@@ -114,7 +123,9 @@ class Pipeline:
         self.claims.append(dict(label=label, snapshot=rel, model_sha256=self.snapshots[rel]['model.py'],
                                 mode=mode, split=split, extra=extra, files=self.snapshots[rel], metric=self.spec['primary_metric'],
                                 value=result[self.spec['primary_metric']], eval_timeout=self.spec['eval_timeout']))
-        save(self.root/(label+'_metrics.json'), result)
+        self._metrics_store[label] = result
+        if getattr(self, '_writing_phase', False):
+            save(self.root/(label+'_metrics.json'), result)
         self.guard()
         return result[self.spec['primary_metric']]
 
@@ -221,6 +232,9 @@ class Pipeline:
         return proposal['config'], self.snapshot(label+'_eng'+str(len(self.claims)), proposal['config'], mode)
 
     def draft(self, note=''):
+        self._writing_phase = True
+        for lbl, res in getattr(self, '_metrics_store', {}).items():
+            save(self.root/(lbl+'_metrics.json'), res)
         self.restore(self.best['snapshot'])
         response = self.agent('Writer', 'Read baseline_paper.md, task_spec.json, model.py, all *_metrics.json, related_work.xml and references.json. '
             'Write a complete, standalone academic research paper in English presenting the final selected method, its mathematical formulation and theoretical properties (in $...$ or $$...$$ using standard ASCII LaTeX macros), algorithm pseudocode (in ```text ... ```), space/time complexity analysis, related work grounded in references.json, empirical evaluation (' + self.spec.get('metric_description', '') + '), component ablations, and honest limitations. '
