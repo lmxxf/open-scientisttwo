@@ -180,9 +180,16 @@ open-scientisttwo/
 | ② **`open-scientisttwo` 同代对标** (`GPT-5.6-Sol high` ICLR 全集) | ~70 分钟 / **`< $2`** | **`5.48 / 10`** | **`6.03 / 10`** | **`5 / 5` (`100%`)** | `2` 个（`Claims: 0` 负分） |
 | ③ **`open-scientisttwo` 跨代低思考** (`GPT-6.1-Sol low`) | ~35 分钟 / **`< $2`** | **`5.68 / 10`** | **`6.21 / 10`** | **`5 / 5` (`100%`)** | **`0` 个（零负分）** |
 
-### 3. 斯坦福官网 `paperreview.ai` 在线真分核验成绩单（附公开核验链接）
+### 3. 斯坦福官网 `paperreview.ai` 在线真分核验成绩单（两批共 10 篇公开核验链接）
 
-首批提交至斯坦福官方服务器 [`https://paperreview.ai/`](https://paperreview.ai/)（ICLR 通道）的 5 篇同代 `GPT-5.6-Sol high` 生成论文在线成绩单（原始 JSON 存档于 [`benchmarks/results/stanford_official_reviews/gpt56_high/`](benchmarks/results/stanford_official_reviews/gpt56_high/)）：
+- **第二批（`ICLR 2026` 主题 5 道新版闭卷合成基准，`GPT-5.6-Sol high`，存档于 [`stanford_official_reviews/iclr2026_cleanroom_5papers/`](benchmarks/results/stanford_official_reviews/iclr2026_cleanroom_5papers/)）**：`Claims_Support` 全员零负分；与谷歌成功同款 4 题官网均分 **`4.88 / 10`**（含折戟题 `tech_medts` 的 5 题全集均分 **`4.60 / 10`**，主要受限于单核 CPU 小规模合成沙盘未跑真实大型数据集）：
+  1. **`rali_iqa`**：**`5.8 / 10`**（`Clarity: +1, Importance: +1`，`0` 个 `-1`）—— [paperreview.ai/review?token=rDIsjSb-...](https://paperreview.ai/review?token=rDIsjSb-tSTI3BxCcnGFUWWcFMstc8Xg4VyyE-wJi_c)
+  2. **`tsae_koopman`**：**`4.8 / 10`**（`Clarity: +1, Importance: +1, Soundness: -1, Originality: -1`）—— [paperreview.ai/review?token=5WGh1lRq...](https://paperreview.ai/review?token=5WGh1lRqOqH6Vrt1S95TnfXXXMXdWEKnTnyytxhB5IM)
+  3. **`dmsqd_cma`**：**`4.5 / 10`**（`Clarity: +1`，`0` 个 `-1`）—— [paperreview.ai/review?token=BEVYLjqG...](https://paperreview.ai/review?token=BEVYLjqGb7ERKfDSJBtKeWANsxwbtW2GH_eL_kJcPTY)
+  4. **`pinet_hcnn`**：**`4.4 / 10`**（`Clarity: +1, Originality: -1`）—— [paperreview.ai/review?token=btHvmxwZ...](https://paperreview.ai/review?token=btHvmxwZz70d4GJ9Td8JeRnI80GPDBXX9UAmZXFuCw4)
+  5. **`tech_medts`** *(谷歌折戟题)*：**`3.5 / 10`**（`Importance: +1, Soundness: -1, Prior_Work: -1`）—— [paperreview.ai/review?token=jTGw5pI7...](https://paperreview.ai/review?token=jTGw5pI7S-PZWr61PR_o2FSLIqxVkuvOzFEFl8Rd72A)
+
+- **第一批（早期跨赛道 5 篇 `GPT-5.6-Sol high` 生成论文，存档于 [`stanford_official_reviews/gpt56_high/`](benchmarks/results/stanford_official_reviews/gpt56_high/)）**：
 
 | 提交基准（对标赛道） | 斯坦福官网 `TRIPLE_SCORES` 七维官方打分 | 斯坦福官网在线真分 | 官方公开可点击核验链接 |
 | :--- | :--- | :---: | :--- |

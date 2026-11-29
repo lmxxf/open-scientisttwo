@@ -404,3 +404,21 @@ python submit_paperreview_ai.py --token <PINET_TOKEN> --poll 20 --interval 60 \
 | **`4. tsae_koopman`**<br>*(`2511.05541`)* | *Bias-Centered Tolerance-Safeguarded Temporal Sparse Coding for Sequential Representations* | `0.5186` $\to$ **`0.3314`** $\to$ **`0.3383`** | `36` 条全过 | **`5.0 / 10`**<br>*(细粒度 `6.11`)* | `Clarity: +1`, `Importance: +1`，4 维 `0`，`Soundness: -1` |
 | **`5. tech_medts`**<br>*(`2602.18473`，谷歌原版折戟题)* | *Uniform-Core Phase–Covariance Descriptors for Subject-Independent Multichannel EEG and ECG Classification* | `0.2713` $\to$ **`0.0423`** $\to$ **`0.0451`** | `32` 条全过 | **`5.0 / 10`**<br>*(细粒度 `5.76`)* | `Clarity: +1`, `Importance: +1`，4 维 `0`，`Soundness: -1` |
 | **5 篇总计** | **100% 物理盲隔离闭卷、零刷分提示词** | **`5 / 5 (100%)` 攻破原论文真基线**（vs 谷歌原版 `4/5 = 80%`） | **共 `176` 条声明 100% 核通** | **均分 `5.48 / 10`**<br>*(细粒度均分 **`6.03 / 10`**，**5/5 全过 `5.0` 录用线**)* | **超越谷歌 `$3,765`/题 `Opus 4.8` 的 `ICLR 2026` 均分 `5.4 ± 0.2`！** |
+
+
+---
+
+## 2026-11-29 23:48 —— 独立前置外挂 `repo_to_benchmark.py`（`v0.1.2`）发布与 `ICLR 2026` 新版闭卷 5 篇斯坦福官网 [`paperreview.ai`](https://paperreview.ai/) 在线真分全量归档
+
+1. **新增核心引擎之外的独立前置转换外挂 [`repo_to_benchmark.py`](repo_to_benchmark.py)（标签 `v0.1.2`，46 项单测全绿）**：
+   - 支持输入 `--repo <GitHub URL 或本地仓库>` 与 `--paper <arXiv ID / PDF / Markdown>`，执行三步闭环：① 只读可行性预检（缺受限私有数据集或缺失专用底层硬件/编译环境则当场返回 `exit_code=2` 拒绝开启项目，实测 `deepseek-ai/DeepGEMM` 35 秒精准拦截退出）；② 自动拆解 `model.py / data.py / eval.py / task_spec.json / baseline_paper.md` 五件套并销毁拆解 Agent 上下文；③ 外层五道独立验收（盲隔离导入、`subset/full/test/extra` 四模式运行、可复现性与非常数指标校验，实测 `Liuhong99/Sophia` + `arXiv:2305.14342` 3.5 分钟一次转化通过并无缝接入 `Pipeline`）。
+2. **`ICLR 2026` 主题 5 篇新版闭卷合成基准论文在斯坦福官网 `paperreview.ai`（ICLR 通道）的在线真分全量出炉（归档于 [`benchmarks/results/stanford_official_reviews/iclr2026_cleanroom_5papers/`](benchmarks/results/stanford_official_reviews/iclr2026_cleanroom_5papers/)）**：
+
+| 合成闭卷基准（`ICLR 2026` 主题） | 斯坦福官网 `TRIPLE_SCORES` 七维官方打分 | 斯坦福官网在线真分 | 官方公开核验链接 |
+| :--- | :--- | :---: | :--- |
+| **`1. rali_iqa`** | `Clarity: +1`, `Importance: +1`，其余 5 维 `0`（`0` 个 `-1`，与本地盲审 7 维逐项一致） | **`5.8 / 10`** | [`token=rDIsjSb-tSTI3BxCcnGFUWWcFMstc8Xg4VyyE-wJi_c`](https://paperreview.ai/review?token=rDIsjSb-tSTI3BxCcnGFUWWcFMstc8Xg4VyyE-wJi_c) |
+| **`2. tsae_koopman`** | `Clarity: +1`, `Importance: +1`, `Soundness: -1`, `Originality: -1`，其余 3 维 `0` | **`4.8 / 10`** | [`token=5WGh1lRqOqH6Vrt1S95TnfXXXMXdWEKnTnyytxhB5IM`](https://paperreview.ai/review?token=5WGh1lRqOqH6Vrt1S95TnfXXXMXdWEKnTnyytxhB5IM) |
+| **`3. dmsqd_cma`** | `Clarity: +1`，其余 6 维全 `0`（`0` 个 `-1`） | **`4.5 / 10`** | [`token=BEVYLjqGb7ERKfDSJBtKeWANsxwbtW2GH_eL_kJcPTY`](https://paperreview.ai/review?token=BEVYLjqGb7ERKfDSJBtKeWANsxwbtW2GH_eL_kJcPTY) |
+| **`4. pinet_hcnn`** | `Clarity: +1`, `Originality: -1`，其余 5 维 `0` | **`4.4 / 10`** | [`token=btHvmxwZz70d4GJ9Td8JeRnI80GPDBXX9UAmZXFuCw4`](https://paperreview.ai/review?token=btHvmxwZz70d4GJ9Td8JeRnI80GPDBXX9UAmZXFuCw4) |
+| **`5. tech_medts`** *(谷歌原版折戟题)* | `Importance: +1`, `Soundness: -1`, `Prior_Work: -1`，其余 4 维 `0` | **`3.5 / 10`** | [`token=jTGw5pI7S-PZWr61PR_o2FSLIqxVkuvOzFEFl8Rd72A`](https://paperreview.ai/review?token=jTGw5pI7S-PZWr61PR_o2FSLIqxVkuvOzFEFl8Rd72A) |
+| **同款成功 4 题均分 / 5 题全集均分** | **`Claims_Support（论点证据诚实度）` 5/5 全零负分**；失分集中于小规模合成沙盘外部效度与保守汇报 | **同款 4 题 `4.88` / 全集 5 题 `4.60`** | 5 份原始 JSON 存档于 `stanford_official_reviews/iclr2026_cleanroom_5papers/` |
