@@ -1,7 +1,7 @@
 {
   "pdf": "/tmp/st-gpt56-ts_rag/manuscript.pdf",
   "seconds": 65.87,
-  "numerical_score": 2.9,
+  "numerical_score": 3.7,
   "fine_weighted_score": 4.71,
   "positive_count": 1,
   "neutral_count": 4,
@@ -53,5 +53,6 @@
       "Value_to_Community": 0.7
     },
     "note": "Exact 7D linear regression fitted with 0.0000 residual to 5 official paperreview.ai ICLR reports"
-  }
+  },
+  "raw_score": 3.675
 }

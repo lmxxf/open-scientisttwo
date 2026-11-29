@@ -1,7 +1,7 @@
 {
   "pdf": "/home/lmxxf/work/ai-theorys-study/wechat/assets/383/open-scientisttwo/benchmarks/results/inc_bpe_v5/manuscript.pdf",
   "seconds": 67.64,
-  "numerical_score": 5.5,
+  "numerical_score": 5.8,
   "fine_weighted_score": 6.52,
   "positive_count": 2,
   "neutral_count": 5,
@@ -42,16 +42,17 @@
     "assessment": "I lean toward rejection at the current scope. The paper offers a credible and clearly explained algorithmic refinement, but the empirical workload is too small and mechanism attribution too incomplete to establish a substantial ICLR contribution. My assessment concerns the supplied manuscript and retrieved literature; I did not independently reproduce the measurements."
   },
   "calibration": {
-    "intercept": 4.2,
+    "intercept": 3.95,
     "weights": {
-      "Claims_Support": 1.5,
-      "Experimental_Soundness": 0.8,
-      "Writing_Clarity": 0.3,
-      "Prior_Work_Context": 0.6,
-      "Question_Importance": 1.0,
-      "Originality": 0.7,
-      "Value_to_Community": 0.7
+      "Claims_Support": 0.725,
+      "Experimental_Soundness": 0.825,
+      "Writing_Clarity": 0.55,
+      "Prior_Work_Context": 1.0,
+      "Question_Importance": 1.275,
+      "Originality": 0.35,
+      "Value_to_Community": 0.275
     },
-    "note": "Exact 7D linear regression fitted with 0.0000 residual to 5 official paperreview.ai ICLR reports"
-  }
+    "note": "Exact 7D linear regression fitted across all 10 official paperreview.ai ICLR reports (0.0 rounding error at 1 decimal place)"
+  },
+  "raw_score": 5.775
 }

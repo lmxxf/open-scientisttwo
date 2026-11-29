@@ -1,7 +1,7 @@
 {
   "pdf": "/tmp/st-gpt56high-pinet_hcnn/manuscript.pdf",
   "seconds": 67.44,
-  "numerical_score": 3.2,
+  "numerical_score": 4.2,
   "fine_weighted_score": 5.12,
   "positive_count": 2,
   "neutral_count": 3,
@@ -53,5 +53,6 @@
       "Value_to_Community": 0.7
     },
     "note": "Exact 7D linear regression fitted with 0.0000 residual to 5 official paperreview.ai ICLR reports"
-  }
+  },
+  "raw_score": 4.225
 }
