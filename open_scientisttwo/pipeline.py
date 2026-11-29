@@ -479,6 +479,11 @@ class Pipeline:
         self.history = json.loads((self.root/'state.json').read_text())
         self.best = [h['best'] for h in self.history if h.get('stage') == 4][-1]
         self.base_full = next(c['value'] for c in self.claims if c['label'] == 'baseline_full')
+        self._metrics_store = {
+            mf.name[:-len('_metrics.json')]: json.loads(mf.read_text())
+            for mf in sorted(self.root.glob('*_metrics.json'))
+        }
+        shutil.copy2(self.root/'snapshots'/self.best['snapshot']/'model.py', self.root/'model.py')
         existing_roles = sorted(self.root.glob('role_*.json'))
         self.runner.count = len(existing_roles)
         if not any(c['label'] == 'final_test' for c in self.claims):
