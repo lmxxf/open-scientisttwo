@@ -139,13 +139,33 @@ def render(text, math=True):
         i += 1
     return '\n'.join(out)
 
+_SECTION_ALIASES = {
+    'related_work': ('prior_work', 'background', 'literature_review'),
+    'methodology': ('methods', 'proposed_method', 'approach'),
+    'experiments': ('empirical_evaluation', 'experimental_evaluation', 'experimental_results', 'results', 'evaluation'),
+    'limitations': ('limitations_and_conclusion', 'discussion_and_limitations', 'discussion'),
+}
+
+
+def _normalize_sections(response):
+    out = dict(response)
+    for canonical, aliases in _SECTION_ALIASES.items():
+        if not (isinstance(out.get(canonical), str) and out[canonical].strip()):
+            for alt in aliases:
+                if isinstance(out.get(alt), str) and out[alt].strip():
+                    out[canonical] = out[alt]
+                    break
+    return out
+
+
 def write_manuscript(root, response, claims, refs, spec):
     root=Path(root)
     # Compatibility for old injected Writer fixtures; live prompts require all fields.
-    if 'method' in response and 'methodology' not in response:
+    if 'method' in response and 'methodology' not in response and 'introduction' not in response:
         response = dict(title=spec['title'], abstract='Measured research report.', introduction='Benchmark and baseline analysis.',
                         related_work='See verified references.', methodology=response['method'], experiments='Measured results follow.',
                         limitations=response['limitations'])
+    response = _normalize_sections(response)
     for key in ['title','abstract']+[x[0] for x in SECTIONS]:
         if not isinstance(response.get(key),str) or not response[key].strip():
             raise ValueError('Writer missing '+key)

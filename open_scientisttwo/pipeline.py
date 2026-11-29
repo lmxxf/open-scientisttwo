@@ -236,12 +236,23 @@ class Pipeline:
         for lbl, res in getattr(self, '_metrics_store', {}).items():
             save(self.root/(lbl+'_metrics.json'), res)
         self.restore(self.best['snapshot'])
-        response = self.agent('Writer', 'Read baseline_paper.md, task_spec.json, model.py, all *_metrics.json, related_work.xml and references.json. '
+        base_prompt = ('Read baseline_paper.md, task_spec.json, model.py, all *_metrics.json, related_work.xml and references.json. '
             'Write a complete, standalone academic research paper in English presenting the final selected method, its mathematical formulation and theoretical properties (in $...$ or $$...$$ using standard ASCII LaTeX macros), algorithm pseudocode (in ```text ... ```), space/time complexity analysis, related work grounded in references.json, empirical evaluation (' + self.spec.get('metric_description', '') + '), component ablations, and honest limitations. '
             'Use clean mathematical and scientific terminology throughout rather than internal workspace file paths, role names, or development-branch identifiers, and do not narrate rejected search history or write duplicate References/Appendix blocks inside sections. '
             'Ensure every equation, theorem, algorithm step, and hyperparameter in Methodology faithfully matches snapshots/' + str(self.best["snapshot"]) + '/model.py and snapshots/' + str(self.best["snapshot"]) + '/config.json. '
-            'Return JSON with nonempty strings: title, abstract, introduction, related_work, methodology, experiments, limitations. ' + note)
-        write_manuscript(self.root, response, self.claims, self.refs, self.spec)
+            'Return JSON with exact nonempty string keys: title, abstract, introduction, related_work, methodology, experiments, limitations. ')
+        last_err = None
+        for attempt in range(2):
+            extra_note = note if attempt == 0 else (note + f' IMPORTANT: Previous JSON failed validation ({last_err}); return ALL 7 exact keys: title, abstract, introduction, related_work, methodology, experiments, limitations.')
+            response = self.agent('Writer', base_prompt + extra_note)
+            try:
+                write_manuscript(self.root, response, self.claims, self.refs, self.spec)
+                last_err = None
+                break
+            except ValueError as exc:
+                last_err = str(exc)
+        if last_err is not None:
+            raise ValueError(last_err)
         save(self.root/'claims.json', self.claims)
 
     def run(self):
@@ -417,7 +428,10 @@ class Pipeline:
         # Table 5 motivates one peer round by default: a second can overfit review feedback.
         self.restore(self.best['snapshot'])
         self.snapshot('final_test', self.best['config'], split='test')
-        self.draft('Incorporate the held-out test split results (never used for model selection) into the empirical evaluation.')
+        self.draft('Incorporate the held-out test split results (never used for model selection) into the experiments section.')
+        self._finalize_stage6()
+
+    def _finalize_stage6(self):
         meta = self.agent('Meta Reviewer', f'Read manuscript.md and snapshots/{self.best["snapshot"]}/config.json. Check whether methodology matches snapshots/{self.best["snapshot"]}/model.py and config.json, references in references.json are discussed, and the paper reads as a coherent standalone research article without internal artifact names. Do not ask to alter selected config values. Return {{"revise":true|false,"reason":"..."}}.')
         if meta['revise']:
             self.draft(meta['reason'])
@@ -449,6 +463,41 @@ class Pipeline:
              final_test=self.claims[-1]['value'], local_score=review['total'], local_decision=review['decision'],
              claims=count, roles=self.runner.count, protected_hashes=self.lock))
 
+    def resume_from_final_test(self, saved_dir):
+        saved = Path(saved_dir)
+        shutil.rmtree(self.root, ignore_errors=True)
+        shutil.copytree(saved, self.root)
+        (self.root/'failure.json').unlink(missing_ok=True)
+        self._writing_phase = True
+        self.workspace_lock = hashes(self.root)
+        self.snapshots = {
+            str(d.relative_to(self.root)): {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in d.iterdir() if f.is_file()}
+            for d in sorted((self.root/'snapshots').iterdir()) if d.is_dir()
+        }
+        self.claims = json.loads((self.root/'claims.json').read_text())
+        self.refs = json.loads((self.root/'references.json').read_text())
+        self.history = json.loads((self.root/'state.json').read_text())
+        self.best = [h['best'] for h in self.history if h.get('stage') == 4][-1]
+        self.base_full = next(c['value'] for c in self.claims if c['label'] == 'baseline_full')
+        existing_roles = sorted(self.root.glob('role_*.json'))
+        self.runner.count = len(existing_roles)
+        if not any(c['label'] == 'final_test' for c in self.claims):
+            ft_res = json.loads((self.root/'final_test_metrics.json').read_text())
+            ft_rel = 'snapshots/final_test'
+            self.claims.append(dict(
+                label='final_test', snapshot=ft_rel, model_sha256=self.snapshots[ft_rel]['model.py'],
+                mode='full', split='test', extra=False, files=self.snapshots[ft_rel],
+                metric=self.spec['primary_metric'], value=ft_res[self.spec['primary_metric']],
+                eval_timeout=self.spec['eval_timeout'],
+            ))
+        subprocess.run(['git', 'init', '-q'], cwd=self.root, check=True)
+        subprocess.run(['git', 'add', 'model.py'], cwd=self.root, check=True)
+        subprocess.run(['git', '-c', 'user.name=Research', '-c', 'user.email=research@example.invalid', 'commit', '-qm', 'Resumed baseline'], cwd=self.root, check=True)
+        last_writer_resp = json.loads(existing_roles[-1].read_text())
+        write_manuscript(self.root, last_writer_resp, self.claims, self.refs, self.spec)
+        save(self.root/'claims.json', self.claims)
+        self._finalize_stage6()
+
 
 def main():
     p = argparse.ArgumentParser()
@@ -469,6 +518,7 @@ def main():
     p.add_argument('--ablation-plan-count', type=int, default=3)
     p.add_argument('--ablation-refinement', type=int, default=1)
     p.add_argument('--review-weights', help='JSON object of seven coefficients')
+    p.add_argument('--resume-post-test', help='Resume Stage 6 finalization from a saved post-final-test directory')
     a = p.parse_args()
     if Path(a.output).exists():
         p.error('output must be a fresh nonexisting directory')
@@ -477,7 +527,10 @@ def main():
     pipeline = Pipeline(scratch, Path(a.source).resolve(), a.fast_demo, a.backend, a.custom, a.max_peer_rounds, a.model, a.role_timeout, a.limitation_rounds, a.K, a.S, a.engineering_budget, a.ablation_plan_count, a.ablation_refinement, json.loads(a.review_weights) if a.review_weights else None, a.eval_timeout, a.reasoning_effort)
     started = time.monotonic()
     try:
-        pipeline.run()
+        if a.resume_post_test:
+            pipeline.resume_from_final_test(a.resume_post_test)
+        else:
+            pipeline.run()
         receipt = json.loads((scratch/'smoke_receipt.json').read_text())
         receipt.update(command=__import__('sys').argv, seconds=time.monotonic()-started)
         save(scratch/'smoke_receipt.json', receipt)
