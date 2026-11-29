@@ -1,6 +1,6 @@
 # Open-ScientistTwo
 
-**用 `1,605` 行纯 Python 标准库代码，在单核 CPU 上以 `< $2` 成本复刻谷歌 `$3,765` / 题的六阶段自主科研系统。**
+**用 `1,540` 行纯 Python 标准库代码（配 `65` 行 `AGENTS.md`），在日常包月配额内复刻谷歌六阶段自主科研系统。**
 
 本项目参照谷歌云 AI 研究院与滑铁卢大学发表的论文《*ScientistTwo: Pioneering the Human Knowledge Frontier with Autonomous AI*》（[arXiv:2609.19644](https://arxiv.org/abs/2609.19644)），在零第三方 Agent 框架依赖的前提下，完整实现了一套**防偷看闭卷六阶段自主科研状态机**：通过无头模式调度命令行 Coding Agent（默认 `Codex CLI`，亦支持 `Claude Code`）自动完成 **读题与 arXiv 查重 $\rightarrow$ 切分支改代码与大小集验证 $\rightarrow$ 成败轨迹进化 $\rightarrow$ 二阶帕累托减法消融 $\rightarrow$ 六章原生公式 LaTeX/PDF 论文编译 $\rightarrow$ `I1–I4` 四道出厂审计**。
 
@@ -78,6 +78,14 @@ my_task/
 > (cd benchmarks/pinet_hcnn && OPENBLAS_NUM_THREADS=1 python eval.py --mode full --split validation)
 > # 输出初始基线综合损失：{"mse": 0.0863...}
 > ```
+>
+> **🔌 可选独立前置外挂（`论文 + GitHub 仓库 -> 标准考题文件夹`）**：如果你手里只有一篇论文和一个外部 GitHub 仓库，不想手写上面这几个文件，可以直接运行核心引擎之外的独立外挂脚本 `repo_to_benchmark.py`——它会先做可行性预检（若原仓强依赖私有受限数据或本机缺失的底层硬件算子，会直接说明原因拒绝开启项目；若可转化，则自动提取 `model.py / data.py / eval.py` 并跑通五道基线与盲隔离验收）：
+> ```bash
+> python repo_to_benchmark.py \
+>   --repo https://github.com/Liuhong99/Sophia.git \
+>   --paper 2305.14342 \
+>   --output /tmp/my_sophia_bench
+> ```
 
 #### Step 2：启动完整的 6 道工序自主科研演化（约 35–60 分钟）
 
@@ -126,20 +134,21 @@ python submit_paperreview_ai.py --token <YOUR_TOKEN> \
 
 ---
 
-## 三、核心架构（1,605 行纯标准库）
+## 三、核心架构（v0.1 核心与判分上传工具 1,540 行纯标准库，外加独立前置转换外挂）
 
 ```text
 open-scientisttwo/
 ├── AGENTS.md                        #  65 行：注入每个临时工作区的中文通用科研与工程纪律
-├── open_scientisttwo/               # 六阶段核心引擎包（纯 Python 标准库）
+├── open_scientisttwo/               # 六阶段核心引擎包（1,275 行纯 Python 标准库）
 │   ├── pipeline.py                  # 主控状态机：串联 6 道工序、父进程内存藏考卷、二阶减法消融
-│   ├── runner.py                    # 每次拉起用完即销毁的临时 CLI 上下文，实时拦截越界命令
-│   ├── audits.py                    # I1 数值重算、I2 哈希锁、I3 联网核 DOI、I4 文码逐行对齐审计
+│   ├── runner.py                    # 每次拉起用完即销毁的临时 CLI 上下文，事后审计越界命令
+│   ├── audits.py                    # I1 清单重算、I2 哈希锁、I3 联网核 DOI、I4 文码对齐检查
 │   ├── manuscript.py                # 原生数学公式、三线表与伪代码 LaTeX/PDF 编译器
 │   ├── spec.py                      # 任务契约加载与指标方向判定
 │   └── upload.py                    # 斯坦福 paperreview.ai 三步 S3 预签名上传客户端
-├── stanford_local_verifier.py       # 纯 PDF 文本隔离 + 实时 arXiv 查重 + 10 样本零误差校准盲审器
-└── submit_paperreview_ai.py         # 斯坦福官网上传与轮询命令行工具
+├── repo_to_benchmark.py             # [独立前置外挂] 论文 + GitHub 仓库 -> 标准考场目录（不可行则拒绝退出）
+├── stanford_local_verifier.py       # [独立盲审外挂] 纯 PDF 文本隔离 + 实时 arXiv 查重 + 10 样本拟合盲审器
+└── submit_paperreview_ai.py         # [独立上传外挂] 斯坦福官网上传与轮询命令行工具
 ```
 
 ---
