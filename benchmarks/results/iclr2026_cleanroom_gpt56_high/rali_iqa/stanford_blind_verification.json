@@ -1,0 +1,58 @@
+{
+  "pdf": "/var/tmp/ost-clean-iclr2026/rali_iqa/manuscript.pdf",
+  "seconds": 50.41,
+  "numerical_score": 5.8,
+  "raw_score": 5.775,
+  "fine_weighted_score": 6.13,
+  "positive_count": 2,
+  "neutral_count": 5,
+  "negative_count": 0,
+  "triple_scores": {
+    "Claims_Support": 0,
+    "Experimental_Soundness": 0,
+    "Writing_Clarity": 1,
+    "Prior_Work_Context": 0,
+    "Question_Importance": 1,
+    "Originality": 0,
+    "Value_to_Community": 0
+  },
+  "triple_reasons": {
+    "Claims_Support": "Elementary theoretical claims are correct and reported transfer gains are supported on the evaluated suite, but external validity and attribution to nonlinear language-anchor alignment remain limited.",
+    "Experimental_Soundness": "Held-out testing, component ablations, and family-level confidence intervals provide useful evidence; incomplete split documentation, baseline parity, mechanism controls, and sensitivity studies prevent a strong rating without establishing a fundamentally broken protocol.",
+    "Writing_Clarity": "The paper clearly organizes the formulation, algorithm, theoretical properties, results, and limitations; extraction artifacts do not materially obstruct understanding.",
+    "Prior_Work_Context": "Core vision-language IQA and related paradigms are discussed adequately, but classical kernel foundations and closer empirical boundary comparisons are missing.",
+    "Question_Importance": "Reliable source-only perceptual prediction under distribution shift is a relevant problem in representation learning and generalization.",
+    "Originality": "The method thoughtfully integrates standardization, Gaussian anchor targets, Nystr\u00f6m approximation, and ridge regression; its proofs formalize standard properties rather than introducing a new structural result.",
+    "Value_to_Community": "The compact estimator and transparent negative ablations are useful as a focused study, but insufficient benchmark provenance and realistic broad validation limit immediate adoption."
+  },
+  "fine_scores_10": {
+    "Claims_Support": 5.5,
+    "Experimental_Soundness": 5.0,
+    "Writing_Clarity": 8.0,
+    "Prior_Work_Context": 5.5,
+    "Question_Importance": 7.5,
+    "Originality": 4.5,
+    "Value_to_Community": 5.5
+  },
+  "sections": {
+    "summary": "SNAA is a deterministic, source-only image quality predictor combining standardized global and mean-pooled patch features, Gaussian interpolation of text anchors, Nystr\u00f6m RBF features, and centered ridge regression. Reported held-out results improve over CLIP-IQA, TRIQA, and vanilla RALI. The mathematics supports the stated elementary estimator properties, but limited benchmark documentation, incomplete baseline parity, and missing mechanism-isolating comparisons constrain the contribution.",
+    "strengths": "The active estimator is explicitly specified, including numerical rejection conditions and the discrepancy between selection and fitting regularization. Ridge uniqueness, kernel positive semidefiniteness, bounded decoding, and patch-permutation invariance follow correctly under the stated conditions. Validation and held-out test rankings agree. Ablations motivate removing the linear branch and multi-view inference, and the paper appropriately attributes no benefit to inert components. Limitations and statistical uncertainty are acknowledged candidly.",
+    "weaknesses": "Dataset sizes, construction procedures, content-disjoint split rules, backbone identity, anchor prompts, embedding dimensions, and baseline tuning protocols are insufficiently documented. Six distortion families do not establish diversity across independent acquisition pipelines or authentic benchmarks. Both reported family-level confidence intervals include zero. No matched scalar kernel regression, linear-only alignment, anchor-free regression, or standardization ablation establishes which central mechanism causes the gains. Sensitivity to most hyperparameters and landmark ordering remains untested. The theoretical results are standard properties rather than new structural guarantees.",
+    "detailed_comments": "The ridge normal equation and positive-definiteness argument are correct. The PSD, convex-hull, permutation-invariance, and fixed-parameter continuity statements are also valid on the accepted domain; they provide no domain-generalization guarantee, which the paper explicitly recognizes. The selector uses gains delta^2/(delta^2+lambda), whereas fitting uses delta^2/(delta^2+N*lambda). Disclosure avoids a false GCV claim, but the mismatch lacks justification and makes the candidate regularization meaning depend strongly on source size. Disabling selection produces identical metrics, so its practical contribution is unestablished. Rank-one collapse establishes inadequate capacity at an extreme bottleneck, not the necessity of nonlinear alignment or language anchors. Adding a linear branch is not a substitute for a matched linear-only baseline. The held-out loss improvement over TRIQA is 0.129568, but its reported 95% interval is approximately [-0.092599, 0.351735]; superiority is therefore descriptive rather than statistically established at that aggregation level. Family-level intervals also require assumptions about independence and representativeness that are not discussed. Deterministic fitting removes optimizer-seed variability but does not remove uncertainty from source sampling, content splits, or landmark selection. Related work adequately distinguishes several IQA paradigms represented in the supplied literature. However, foundational Nystr\u00f6m, kernel ridge, and GCV context is absent, and several peripheral citations contribute less than a direct comparison with classical frozen-feature regressors would. The retrieved DroneIQA-VLE work is a specialized ensemble rather than a direct source-only comparator; the retrieved psychophysical study is relevant to the limitations of scalar language-anchor quality representations. Neither abstract establishes that SNAA's exact integration is already known. Runtime measurements without hardware, batch size, source size, and extraction-cost accounting cannot support meaningful efficiency comparisons.",
+    "questions": "What are the image counts, dataset provenance, distortion-generation procedures, and content-disjoint source/validation/test rules? Which backbone, anchor texts, anchor scores, and token dimensions were used? Can all baselines be compared with identical representations, source supervision, preprocessing, and tuning budgets? How do matched scalar RBF ridge regression, linear-only anchor alignment, and removal of standardization or textual targets perform? Does correcting the selector's ridge normalization improve held-out performance? Can uncertainty be assessed over independent content splits and paired image/content bootstrap samples, alongside sensitivity to bandwidth, temperature, rank, fusion weight, and source-row ordering?",
+    "assessment": "I lean toward rejection at the current ICLR standard. This is a coherent and transparently reported application of established techniques with promising transfer results, rather than a demonstrated methodological breakthrough. I find no false central proof or demonstrated evaluation leakage. Stronger causal comparisons, reproducible benchmark specifications, and independent realistic evaluations are needed to establish general significance."
+  },
+  "calibration": {
+    "intercept": 3.95,
+    "weights": {
+      "Claims_Support": 0.725,
+      "Experimental_Soundness": 0.825,
+      "Writing_Clarity": 0.55,
+      "Prior_Work_Context": 1.0,
+      "Question_Importance": 1.275,
+      "Originality": 0.35,
+      "Value_to_Community": 0.275
+    },
+    "note": "Exact 7D linear regression fitted across all 10 official paperreview.ai ICLR reports (0.0 rounding error at 1 decimal place)"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "mse": 0.446173537723461,
+  "normalized_qd_score": 0.553826462276539,
+  "coverage_ratio": 0.8000637755102041,
+  "mean_elite_quality": 0.697268766798473,
+  "baselines": {
+    "map_elites": {
+      "mse": 0.756524,
+      "normalized_qd_score": 0.243476,
+      "coverage_ratio": 0.727,
+      "mean_elite_quality": 0.3507,
+      "paired_delta_mean": 0.31035,
+      "paired_delta_t95_ci": 0.062004
+    },
+    "cma_me": {
+      "mse": 0.486455,
+      "normalized_qd_score": 0.513545,
+      "coverage_ratio": 0.7895,
+      "mean_elite_quality": 0.6582,
+      "paired_delta_mean": 0.040282,
+      "paired_delta_t95_ci": 0.012176
+    },
+    "sep_cma_mae": {
+      "mse": 0.446174,
+      "normalized_qd_score": 0.553826,
+      "coverage_ratio": 0.8001,
+      "mean_elite_quality": 0.6973,
+      "paired_delta_mean": 0.0,
+      "paired_delta_t95_ci": 0.0
+    },
+    "lm_ma_mae": {
+      "mse": 0.501338,
+      "normalized_qd_score": 0.498662,
+      "coverage_ratio": 0.793,
+      "mean_elite_quality": 0.635,
+      "paired_delta_mean": 0.055165,
+      "paired_delta_t95_ci": 0.0251
+    }
+  },
+  "runtime_ms": 50.6562,
+  "num_tasks": 16,
+  "mode": "full",
+  "split": "validation",
+  "extra": false
+}

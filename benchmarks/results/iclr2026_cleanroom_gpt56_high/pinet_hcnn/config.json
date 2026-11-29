@@ -1,0 +1,18 @@
+{
+  "algorithm": "interval_curvature_certified_solver",
+  "sine_extrema": "exact_per_coordinate",
+  "strong_convexity_test": "lambda_min(Q-alpha*diag(sin_max_interval))>0",
+  "lipschitz_bound": "lambda_max(Q-alpha*diag(sin_min_interval))",
+  "step_rule": "inverse_lipschitz_with_armijo_guard",
+  "validate_shapes": true,
+  "validate_finite": true,
+  "validate_bounds": true,
+  "validate_Q_symmetry_pd": true,
+  "validate_M_rank": true,
+  "on_failed_certificate": "explicit_unsupported_status",
+  "use_exact_sine_extrema": false,
+  "use_strong_convexity_test": false,
+  "use_lipschitz_bound": true,
+  "use_inverse_lipschitz_step": true,
+  "use_armijo_guard": false
+}

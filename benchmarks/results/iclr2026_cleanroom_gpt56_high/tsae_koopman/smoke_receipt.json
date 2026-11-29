@@ -1,0 +1,73 @@
+{
+  "success": true,
+  "best": {
+    "config": {
+      "method": "bias_centered_robust_monotone_tsae",
+      "reconstruction_loss": "pseudo_huber",
+      "huber_delta": "mad_calibrated",
+      "decoder_bias": "trainable_robust_location",
+      "decoder_bias_initialization": "coordinatewise_median",
+      "center_inputs": false,
+      "latent_codes": "nonnegative_l1",
+      "temporal_penalty": "baseline_quadratic",
+      "code_solver": "monotone_fista_with_backtracking",
+      "initial_step": "spectral_bound",
+      "relative_objective_tolerance": 1e-06,
+      "kkt_tolerance": 1e-05,
+      "max_iterations": 300,
+      "decoder_bias_update": "bracketed_newton_pseudo_huber_location",
+      "bias_update_tolerance": 1e-07,
+      "dictionary_update": "line_searched_projected_block_coordinate",
+      "train_eval_encoding_tolerance": "identical",
+      "acceptance_rule": "full_objective_monotone",
+      "required_ablation": [
+        "robust_solver_without_bias",
+        "bias_centered_baseline_solver",
+        "combined_method"
+      ],
+      "use_decoder_bias": true,
+      "use_robust_loss": false,
+      "use_mad_calibration": false,
+      "use_fista": false,
+      "use_backtracking": true,
+      "use_monotone_acceptance": true,
+      "use_median_bias_initialization": false
+    },
+    "value": 0.33140027611267897,
+    "label": "pruned_r2",
+    "snapshot": "pruned_r2"
+  },
+  "baseline_full": 0.5185900246413007,
+  "final_test": 0.33832943992662856,
+  "local_score": 4.857142857142857,
+  "local_decision": "Reject",
+  "claims": 36,
+  "roles": 43,
+  "protected_hashes": {
+    "eval.py": "6333704ab193bed4a37d5317bbe963909cf6a6848223800098e303298aadaa77",
+    "data.py": "1dbc29b6bfd8c98c1d48fe000f978cd3d3a4b41c2a89b8bcea37cd72ac21cd1e",
+    "task_spec.json": "fe2e4b59e67b5fd74cc3f537f90f6e8d45a07aa9170c3c053157fb3a95a3d131"
+  },
+  "command": [
+    "/home/lmxxf/work/ai-theorys-study/wechat/assets/383/open-scientisttwo/open_scientisttwo/pipeline.py",
+    "--source",
+    "benchmarks/tsae_koopman",
+    "--model",
+    "gpt-5.6-sol",
+    "--reasoning-effort",
+    "high",
+    "--K",
+    "3",
+    "--S",
+    "3",
+    "--ablation-plan-count",
+    "5",
+    "--eval-timeout",
+    "120",
+    "--role-timeout",
+    "900",
+    "--output",
+    "/var/tmp/ost-clean-iclr2026/tsae_koopman"
+  ],
+  "seconds": 5385.624897191068
+}

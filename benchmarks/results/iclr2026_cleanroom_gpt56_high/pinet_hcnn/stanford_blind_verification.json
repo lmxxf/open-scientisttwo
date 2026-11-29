@@ -1,0 +1,58 @@
+{
+  "pdf": "/var/tmp/ost-clean-iclr2026/pinet_hcnn/manuscript.pdf",
+  "seconds": 48.2,
+  "numerical_score": 5.8,
+  "raw_score": 5.775,
+  "fine_weighted_score": 5.99,
+  "positive_count": 2,
+  "neutral_count": 5,
+  "negative_count": 0,
+  "triple_scores": {
+    "Claims_Support": 0,
+    "Experimental_Soundness": 0,
+    "Writing_Clarity": 1,
+    "Prior_Work_Context": 0,
+    "Question_Importance": 1,
+    "Originality": 0,
+    "Value_to_Community": 0
+  },
+  "triple_reasons": {
+    "Claims_Support": "The conditional mathematical properties and narrow empirical tradeoff are supported, with explicit limitations; realistic external validity and broad causal generalization remain unestablished.",
+    "Experimental_Soundness": "Held-out evaluation and a useful controlled step-size ablation support the tested comparison, but seed-based quality uncertainty, sensitivity analysis, baseline parity, and scale coverage are missing.",
+    "Writing_Clarity": "The problem, iteration, assumptions, results, and limitations are clearly organized and explicit; reference inconsistencies are correctable presentation issues.",
+    "Prior_Work_Context": "Core optimization-layer and splitting precedents are discussed, but the directly relevant retrieved forward\u2013Douglas\u2013Rachford and inertial three-operator works are omitted, and differentiation from modern variants is mostly qualitative.",
+    "Question_Importance": "Efficient constrained optimization for inference and optimization layers is broadly relevant to machine learning, despite the narrow validation here.",
+    "Originality": "The method is a coherent specialization of standard lifting, projection caching, three-operator splitting, and smoothness-based step selection; its theory establishes familiar properties.",
+    "Value_to_Community": "The implementation recipe and ablation are useful for a focused technical study, but limited scale, uncertain baseline competitiveness, and absent downstream learning validation restrict broader impact."
+  },
+  "fine_scores_10": {
+    "Claims_Support": 6.0,
+    "Experimental_Soundness": 5.0,
+    "Writing_Clarity": 7.5,
+    "Prior_Work_Context": 5.5,
+    "Question_Importance": 7.0,
+    "Originality": 4.5,
+    "Value_to_Community": 5.0
+  },
+  "sections": {
+    "summary": "The paper studies a 40-step solver for strongly convex quadratic-plus-sinusoidal objectives with linear equality and box constraints. It combines standard product-space lifting, cached affine projection, and forward\u2013Douglas\u2013Rachford splitting with a reciprocal spectral step. Across eight validation and eight held-out test instances, it improves objective error and constraint violation over a fixed-step cached splitting baseline, while offering lower latency but worse accuracy and composite scores than SQP\u2013ADMM.",
+    "strengths": "The curvature bound, affine-feasibility argument, and fixed-point optimality derivation are sound under the stated assumptions. The executable algorithm and its limitations are described explicitly. The fixed-step ablation provides useful evidence that spectral scaling explains the accuracy improvement over the cached baseline. The paper candidly distinguishes exact equality feasibility from approximate box feasibility and acknowledges its inferior stationarity and composite performance relative to SQP\u2013ADMM.",
+    "weaknesses": "The main mechanism is a specialization of established three-operator splitting with standard Lipschitz-based step selection, rather than a new structural result. Empirical coverage is small, with no problem-generation seed analysis, quality confidence intervals, per-domain breakdown, or substantial scaling study. Baseline tuning, preprocessing accounting, timing conditions, and reference-solution accuracy are insufficiently specified. No training or differentiation experiments establish the claimed optimization-layer use case. Foundational three-operator literature present in the retrieved results is omitted.",
+    "detailed_comments": "Theory: The Hessian sandwich correctly establishes strong convexity and gradient Lipschitzness for symmetric Q with lambda_min(Q) > alpha. The lifted iteration matches standard three-operator splitting, and the projection calculation establishes affine feasibility. The fixed-point inclusion is valid because normal cones are cones, allowing positive step-size scaling. These arguments do not provide a 40-step accuracy or box-feasibility guarantee, which the manuscript appropriately acknowledges. The statement that the implemented step is exactly 1/L should account for the explicit maximum-step cap; the cap preserves admissibility but can change that equality. Theorem 1 should cite a precise convergence result and distinguish its fixed-point argument from a proof of convergence. Novelty: Retrieved work 1704.06948 directly addresses forward\u2013Douglas\u2013Rachford/three-operator splitting and preconditioning, while 1904.11684 studies inertial variants. Neither is discussed. The spectral rule follows directly from the standard smoothness bound; lifting and factorization caching also have established precedents. Experiments: The held-out results support a focused speed\u2013accuracy tradeoff. The proposed test score, 0.071359, is worse than SQP\u2013ADMM's 0.057075 despite lower latency, and the proposed maximum KKT residual remains approximately 0.153. The fixed-step ablation supports attribution relative to eta=0.08, but does not establish an advantage over a properly tuned fixed step, adaptive splitting, or matched-budget alternatives. Replacing the eigenvalue bound by an equivalent spectral-norm bound tests computation cost rather than a distinct accuracy mechanism. Timing confidence intervals quantify repeated timing variability, not uncertainty across problem distributions. The named application domains do not establish realistic workload diversity without generation details and per-domain results. Presentation: The formulation, algorithm, tables, and limitations are understandable despite extraction artifacts. Duplicate reference lists with inconsistent numbering and the truncated MPC identifier should be corrected.",
+    "questions": "How were the instances generated, assigned to splits, and distributed across domains and dimensions? What reference solver and tolerances define relative objective suboptimality and KKT residuals? How were both baselines tuned, and do timings include eigendecomposition, cache construction, warm-up, and equivalent preprocessing? Does spectral scaling retain its advantage against tuned fixed steps and adaptive or inertial three-operator variants at matched latency? Can the authors report per-instance results, independent generation seeds, quality uncertainty, depth/step/conditioning sensitivity, and a differentiation or downstream learning experiment?",
+    "assessment": "I lean toward rejection at the ICLR main-conference bar. The manuscript is a clear and reasonably supported focused solver study, with honest limitations and a useful internal ablation. However, its algorithmic novelty is limited, and the small evaluation does not yet demonstrate broad practical value or competitive performance against sufficiently tuned modern alternatives. I find no demonstrated fatal mathematical error or fundamentally broken evaluation protocol."
+  },
+  "calibration": {
+    "intercept": 3.95,
+    "weights": {
+      "Claims_Support": 0.725,
+      "Experimental_Soundness": 0.825,
+      "Writing_Clarity": 0.55,
+      "Prior_Work_Context": 1.0,
+      "Question_Importance": 1.275,
+      "Originality": 0.35,
+      "Value_to_Community": 0.275
+    },
+    "note": "Exact 7D linear regression fitted across all 10 official paperreview.ai ICLR reports (0.0 rounding error at 1 decimal place)"
+  }
+}

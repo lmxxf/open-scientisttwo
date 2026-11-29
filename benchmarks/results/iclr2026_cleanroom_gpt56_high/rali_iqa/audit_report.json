@@ -1,0 +1,143 @@
+{
+  "I1": {
+    "pass_": true,
+    "claims": 35
+  },
+  "I2": {
+    "pass_": true,
+    "hashes": {
+      "eval.py": "383eef32ab8b0ad50c6050d77747edcd7d0032e76cdb2f2b492e918ccaf8547f",
+      "data.py": "55a207ea15546c4ff3e4d79ea25be9e19b87faec8a4d1586af8e90cfa9a4fbfa",
+      "task_spec.json": "0b654b80295772f7d52d89c73cb29550b412adad6508c148670aaab5f5cd3380"
+    }
+  },
+  "I3": {
+    "pass_": true,
+    "references": [
+      {
+        "doi": "10.48550/arXiv.2510.11369",
+        "title": "Reasoning as Representation: Rethinking Visual Reinforcement Learning in Image Quality Assessment",
+        "url": "https://arxiv.org/abs/2510.11369",
+        "authors": "Shijie Zhao, Xuanyu Zhang, Weiqi Li, Junlin Li et al.",
+        "year": "2025",
+        "abstract": "Reasoning-based image quality assessment (IQA) models trained through reinforcement learning (RL) exhibit exceptional generalization, yet the underlying mechanisms and critical factors driving this capability remain underexplored in current research. Moreover, despite their superior performance, these models incur inference energy usage and latency orders of magnitude higher than their earlier counterparts, restricting their deployment in specific scenarios. Through extensive experiments, this paper verifies and elaborates that through RL training, MLLMs leverage their reasoning capability to convert redundant visual representations into compact, cross-domain aligned text representations. This conversion is precisely the source of the generalization exhibited by these reasoning-based IQA models. Building on this fundamental insight, we propose a novel algorithm, RALI, which employs contrastive learning to directly align images with these generalizable text representations learned by RL. This approach eliminates the reliance on reasoning processes and even obviates the need to load an LLM. For the quality scoring task, this framework achieves generalization performance comparable to reasoning-based models while requiring less than 5% of their model parameters and inference time."
+      },
+      {
+        "doi": "10.48550/arXiv.2507.12687",
+        "title": "TRIQA: Image Quality Assessment by Contrastive Pretraining on Ordered Distortion Triplets",
+        "url": "https://arxiv.org/abs/2507.12687",
+        "authors": "Rajesh Sureddi, Saman Zadtootaghaj, Nabajeet Barman, Alan C. Bovik",
+        "year": "2025",
+        "abstract": "Image Quality Assessment (IQA) models aim to predict perceptual image quality in alignment with human judgments. No-Reference (NR) IQA remains particularly challenging due to the absence of a reference image. While deep learning has significantly advanced this field, a major hurdle in developing NR-IQA models is the limited availability of subjectively labeled data. Most existing deep learning-based NR-IQA approaches rely on pre-training on large-scale datasets before fine-tuning for IQA tasks. To further advance progress in this area, we propose a novel approach that constructs a custom dataset using a limited number of reference content images and introduces a no-reference IQA model that incorporates both content and quality features for perceptual quality prediction. Specifically, we train a quality-aware model using contrastive triplet-based learning, enabling efficient training with fewer samples while achieving strong generalization performance across publicly available datasets. Our repository is available at https://github.com/rajeshsureddi/triqa."
+      },
+      {
+        "doi": "10.48550/arXiv.2505.14460",
+        "title": "VisualQuality-R1: Reasoning-Induced Image Quality Assessment via Reinforcement Learning to Rank",
+        "url": "https://arxiv.org/abs/2505.14460",
+        "authors": "Tianhe Wu, Jian Zou, Jie Liang, Lei Zhang et al.",
+        "year": "2025",
+        "abstract": "DeepSeek-R1 has demonstrated remarkable effectiveness in incentivizing reasoning and generalization capabilities of large language models (LLMs) through reinforcement learning. Nevertheless, the potential of reasoning-induced computation has not been thoroughly explored in the context of image quality assessment (IQA), a task depending critically on visual reasoning. In this paper, we introduce VisualQuality-R1, a reasoning-induced no-reference IQA (NR-IQA) model, and we train it with reinforcement learning to rank, a learning algorithm tailored to the intrinsically relative nature of visual quality. Specifically, for a pair of images, we employ group relative policy optimization to generate multiple quality scores for each image. These estimates are used to compute comparative probabilities of one image having higher quality than the other under the Thurstone model. Rewards for each quality estimate are defined using continuous fidelity measures rather than discretized binary labels. Extensive experiments show that the proposed VisualQuality-R1 consistently outperforms discriminative deep learning-based NR-IQA models as well as a recent reasoning-induced quality regression method. Moreover, VisualQuality-R1 is capable of generating contextually rich, human-aligned quality descriptions, and supports multi-dataset training without requiring perceptual scale realignment. These features make VisualQuality-R1 especially well-suited for reliably measuring progress in a wide range of image processing tasks like super-resolution and image generation."
+      },
+      {
+        "doi": "10.48550/arXiv.2411.09007",
+        "title": "Scale Contrastive Learning with Selective Attentions for Blind Image Quality Assessment",
+        "url": "https://arxiv.org/abs/2411.09007",
+        "authors": "Runze Hu, Zihao Huang, Xudong Li, Bohan Fu et al.",
+        "year": "2024",
+        "abstract": "Human visual perception naturally evaluates image quality across multiple scales, a hierarchical process that existing blind image quality assessment (BIQA) algorithms struggle to replicate effectively. This limitation stems from a fundamental misunderstanding: current multi-scale approaches fail to recognize that quality perception varies dramatically between scales -- what appears degraded when viewed closely may look acceptable from a distance. This inconsistency not only creates misleading ``visual illusions'' during feature fusion but also introduces substantial redundant information that dilutes quality-critical features and leads to imprecise assessments. Our CSFIQA framework advances multi-scale BIQA via two key innovations: (1) a selective focus attention mechanism that mimics human visual attention by filtering out redundant cross-scale information that would otherwise mask subtle quality indicators, and (2) a scale contrastive learning strategy that explicitly learns to distinguish quality variations both across and within scales. By incorporating an adaptive noise sample matching mechanism, CSFIQA effectively identifies perceptual quality discrepancies in the same content viewed at different scales. Experiments demonstrate substantial improvements over state-of-the-art methods across seven datasets, achieving up to 8.8% SRCC improvement on challenging real-world distortions, confirming CSFIQA's superior alignment with human quality perception."
+      },
+      {
+        "doi": "10.48550/arXiv.2406.19247",
+        "title": "Contrastive Local Manifold Learning for No-Reference Image Quality Assessment",
+        "url": "https://arxiv.org/abs/2406.19247",
+        "authors": "Zihao Huang, Runze Hu, Timin Gao, Yan Zhang et al.",
+        "year": "2024",
+        "abstract": "Image Quality Assessment (IQA) methods typically overlook local manifold structures, leading to compromised discriminative capabilities in perceptual quality evaluation. To address this limitation, we present LML-IQA, an innovative no-reference IQA (NR-IQA) approach that leverages a combination of local manifold learning and contrastive learning. Our approach first extracts multiple patches from each image and identifies the most visually salient region. This salient patch serves as a positive sample for contrastive learning, while other patches from the same image are treated as intra-class negatives to preserve local distinctiveness. Patches from different images also act as inter-class negatives to enhance feature separation. Additionally, we introduce a mutual learning strategy to improve the model's ability to recognize and prioritize visually important regions. Comprehensive experiments across eight benchmark datasets demonstrate significant performance gains over state-of-the-art methods, achieving a PLCC of 0.942 on TID2013 (compared to 0.908) and 0.977 on CSIQ (compared to 0.965)."
+      },
+      {
+        "doi": "10.48550/arXiv.2312.06995",
+        "title": "Transformer-based No-Reference Image Quality Assessment via Supervised Contrastive Learning",
+        "url": "https://arxiv.org/abs/2312.06995",
+        "authors": "Jinsong Shi, Pan Gao, Jie Qin",
+        "year": "2023",
+        "abstract": "Image Quality Assessment (IQA) has long been a research hotspot in the field of image processing, especially No-Reference Image Quality Assessment (NR-IQA). Due to the powerful feature extraction ability, existing Convolution Neural Network (CNN) and Transformers based NR-IQA methods have achieved considerable progress. However, they still exhibit limited capability when facing unknown authentic distortion datasets. To further improve NR-IQA performance, in this paper, a novel supervised contrastive learning (SCL) and Transformer-based NR-IQA model SaTQA is proposed. We first train a model on a large-scale synthetic dataset by SCL (no image subjective score is required) to extract degradation features of images with various distortion types and levels. To further extract distortion information from images, we propose a backbone network incorporating the Multi-Stream Block (MSB) by combining the CNN inductive bias and Transformer long-term dependence modeling capability. Finally, we propose the Patch Attention Block (PAB) to obtain the final distorted image quality score by fusing the degradation features learned from contrastive learning with the perceptual distortion information extracted by the backbone network. Experimental results on seven standard IQA datasets show that SaTQA outperforms the state-of-the-art methods for both synthetic and authentic datasets. Code is available at https://github.com/I2-Multimedia-Lab/SaTQA"
+      },
+      {
+        "doi": "10.48550/arXiv.2207.12396",
+        "title": "Exploring CLIP for Assessing the Look and Feel of Images",
+        "url": "https://arxiv.org/abs/2207.12396",
+        "authors": "Jianyi Wang, Kelvin C. K. Chan, Chen Change Loy",
+        "year": "2022",
+        "abstract": "Measuring the perception of visual content is a long-standing problem in computer vision. Many mathematical models have been developed to evaluate the look or quality of an image. Despite the effectiveness of such tools in quantifying degradations such as noise and blurriness levels, such quantification is loosely coupled with human language. When it comes to more abstract perception about the feel of visual content, existing methods can only rely on supervised models that are explicitly trained with labeled data collected via laborious user study. In this paper, we go beyond the conventional paradigms by exploring the rich visual language prior encapsulated in Contrastive Language-Image Pre-training (CLIP) models for assessing both the quality perception (look) and abstract perception (feel) of images in a zero-shot manner. In particular, we discuss effective prompt designs and show an effective prompt pairing strategy to harness the prior. We also provide extensive experiments on controlled datasets and Image Quality Assessment (IQA) benchmarks. Our results show that CLIP captures meaningful priors that generalize well to different perceptual assessments. Code is avaliable at https://github.com/IceClear/CLIP-IQA."
+      },
+      {
+        "doi": "10.48550/arXiv.2401.09763",
+        "title": "CLIP Model for Images to Textual Prompts Based on Top-k Neighbors",
+        "url": "https://arxiv.org/abs/2401.09763",
+        "authors": "Xin Zhang, Xin Zhang, YeMing Cai, Tianzhi Jia",
+        "year": "2024",
+        "abstract": "Text-to-image synthesis, a subfield of multimodal generation, has gained significant attention in recent years. We propose a cost-effective approach for image-to-prompt generation that leverages generative models to generate textual prompts without the need for large amounts of annotated data. We divide our method into two stages: online stage and offline stage. We use a combination of the CLIP model and K-nearest neighbors (KNN) algorithm. The proposed system consists of two main parts: an offline task and an online task. Our method owns the highest metric 0.612 among these models, which is 0.013, 0.055, 0.011 higher than Clip, Clip + KNN(top 10) respectively."
+      },
+      {
+        "doi": "10.48550/arXiv.2306.02398",
+        "title": "Scale Guided Hypernetwork for Blind Super-Resolution Image Quality Assessment",
+        "url": "https://arxiv.org/abs/2306.02398",
+        "authors": "Jun Fu",
+        "year": "2023",
+        "abstract": "With the emergence of image super-resolution (SR) algorithm, how to blindly evaluate the quality of super-resolution images has become an urgent task. However, existing blind SR image quality assessment (IQA) metrics merely focus on visual characteristics of super-resolution images, ignoring the available scale information. In this paper, we reveal that the scale factor has a statistically significant impact on subjective quality scores of SR images, indicating that the scale information can be used to guide the task of blind SR IQA. Motivated by this, we propose a scale guided hypernetwork framework that evaluates SR image quality in a scale-adaptive manner. Specifically, the blind SR IQA procedure is divided into three stages, i.e., content perception, evaluation rule generation, and quality prediction. After content perception, a hypernetwork generates the evaluation rule used in quality prediction based on the scale factor of the SR image. We apply the proposed scale guided hypernetwork framework to existing representative blind IQA metrics, and experimental results show that the proposed framework not only boosts the performance of these IQA metrics but also enhances their generalization abilities. Source code will be available at https://github.com/JunFu1995/SGH."
+      },
+      {
+        "doi": "10.48550/arXiv.2304.03307",
+        "title": "Vita-CLIP: Video and text adaptive CLIP via Multimodal Prompting",
+        "url": "https://arxiv.org/abs/2304.03307",
+        "authors": "Syed Talal Wasim, Muzammal Naseer, Salman Khan, Fahad Shahbaz Khan et al.",
+        "year": "2023",
+        "abstract": "Adopting contrastive image-text pretrained models like CLIP towards video classification has gained attention due to its cost-effectiveness and competitive performance. However, recent works in this area face a trade-off. Finetuning the pretrained model to achieve strong supervised performance results in low zero-shot generalization. Similarly, freezing the backbone to retain zero-shot capability causes significant drop in supervised accuracy. Because of this, recent works in literature typically train separate models for supervised and zero-shot action recognition. In this work, we propose a multimodal prompt learning scheme that works to balance the supervised and zero-shot performance under a single unified training. Our prompting approach on the vision side caters for three aspects: 1) Global video-level prompts to model the data distribution; 2) Local frame-level prompts to provide per-frame discriminative conditioning; and 3) a summary prompt to extract a condensed video representation. Additionally, we define a prompting scheme on the text side to augment the textual context. Through this prompting scheme, we can achieve state-of-the-art zero-shot performance on Kinetics-600, HMDB51 and UCF101 while remaining competitive in the supervised setting. By keeping the pretrained backbone frozen, we optimize a much lower number of parameters and retain the existing general representation which helps achieve the strong zero-shot performance. Our codes/models are released at https://github.com/TalalWasim/Vita-CLIP."
+      },
+      {
+        "doi": "10.48550/arXiv.2306.05540",
+        "title": "DetectLLM: Leveraging Log Rank Information for Zero-Shot Detection of Machine-Generated Text",
+        "url": "https://arxiv.org/abs/2306.05540",
+        "authors": "Jinyan Su, Terry Yue Zhuo, Di Wang, Preslav Nakov",
+        "year": "2023",
+        "abstract": "With the rapid progress of large language models (LLMs) and the huge amount of text they generated, it becomes more and more impractical to manually distinguish whether a text is machine-generated. Given the growing use of LLMs in social media and education, it prompts us to develop methods to detect machine-generated text, preventing malicious usage such as plagiarism, misinformation, and propaganda. Previous work has studied several zero-shot methods, which require no training data. These methods achieve good performance, but there is still a lot of room for improvement. In this paper, we introduce two novel zero-shot methods for detecting machine-generated text by leveraging the log rank information. One is called DetectLLM-LRR, which is fast and efficient, and the other is called DetectLLM-NPR, which is more accurate, but slower due to the need for perturbations. Our experiments on three datasets and seven language models show that our proposed methods improve over the state of the art by 3.9 and 1.75 AUROC points absolute. Moreover, DetectLLM-NPR needs fewer perturbations than previous work to achieve the same level of performance, which makes it more practical for real-world use. We also investigate the efficiency--performance trade-off based on users preference on these two measures and we provide intuition for using them in practice effectively. We release the data and the code of both methods in https://github.com/mbzuai-nlp/DetectLLM"
+      },
+      {
+        "doi": "10.48550/arXiv.1811.08429",
+        "title": "Boosting in Image Quality Assessment",
+        "url": "https://arxiv.org/abs/1811.08429",
+        "authors": "Dogancan Temel, Ghassan AlRegib",
+        "year": "2018",
+        "abstract": "In this paper, we analyze the effect of boosting in image quality assessment through multi-method fusion. Existing multi-method studies focus on proposing a single quality estimator. On the contrary, we investigate the generalizability of multi-method fusion as a framework. In addition to support vector machines that are commonly used in the multi-method fusion, we propose using neural networks in the boosting. To span different types of image quality assessment algorithms, we use quality estimators based on fidelity, perceptually-extended fidelity, structural similarity, spectral similarity, color, and learning. In the experiments, we perform k-fold cross validation using the LIVE, the multiply distorted LIVE, and the TID 2013 databases and the performance of image quality assessment algorithms are measured via accuracy-, linearity-, and ranking-based metrics. Based on the experiments, we show that boosting methods generally improve the performance of image quality assessment and the level of improvement depends on the type of the boosting algorithm. Our experimental results also indicate that boosting the worst performing quality estimator with two or more additional methods leads to statistically significant performance enhancements independent of the boosting technique and neural network-based boosting outperforms support vector machine-based boosting when two or more methods are fused."
+      },
+      {
+        "doi": "10.48550/arXiv.2606.29752",
+        "title": "LEIQ-Assessor: Multi-dimensional Quality Assessment of Low-light Enhanced Images via Multi-task Learning",
+        "url": "https://arxiv.org/abs/2606.29752",
+        "authors": "Wei Sun, Yanwei Jiang, Dandan Zhu, Jinqiu Sang et al.",
+        "year": "2026",
+        "abstract": "Low-light image enhancement algorithms (LIEAs) aim to improve the visibility of images captured under poor illumination. However, the enhancement process often introduces artifacts such as noise amplification, color shift, structural damage, and over-exposure, which degrade the perceptual quality of the enhanced images. Therefore, a reliable image quality assessment (IQA) metric for evaluating enhancement effects is of great importance for both the development of LIEAs and their practical applications. In this paper, we present \\textbf{LEIQ-Assessor}, a multi-dimensional quality assessment model for low-light image enhancement based on multi-task learning, developed for the QoMEX 2026 Grand Challenge on Low-light Enhanced Image Quality Assessment. Specifically, our method leverages a pre-trained SigLIP2 Vision Transformer as the backbone and simultaneously predicts the overall Mean Opinion Score (MOS) together with six perceptual sub-attributes: lightness, color fidelity, noise level, exposure quality, naturalness, and content recovery. By jointly optimizing these correlated objectives via the PLCC loss, the shared representation captures richer quality-aware features than its single-task counterpart. Experiments on the MLE benchmark demonstrate that LEIQ-Assessor significantly outperforms existing no-reference IQA models and hand-crafted quality descriptors. Our method achieved second place in the QoMEX 2026 Grand Challenge on Low-light Enhanced Image Quality Assessment. The code is available at https://github.com/sunwei925/LEIQ-Assessor."
+      },
+      {
+        "doi": "10.48550/arXiv.2208.03317",
+        "title": "Image Quality Assessment: Learning to Rank Image Distortion Level",
+        "url": "https://arxiv.org/abs/2208.03317",
+        "authors": "Shira Faigenbaum-Golovin, Or Shimshi",
+        "year": "2022",
+        "abstract": "Over the years, various algorithms were developed, attempting to imitate the Human Visual System (HVS), and evaluate the perceptual image quality. However, for certain image distortions, the functionality of the HVS continues to be an enigma, and echoing its behavior remains a challenge (especially for ill-defined distortions). In this paper, we learn to compare the image quality of two registered images, with respect to a chosen distortion. Our method takes advantage of the fact that at times, simulating image distortion and later evaluating its relative image quality, is easier than assessing its absolute value. Thus, given a pair of images, we look for an optimal dimensional reduction function that will map each image to a numerical score, so that the scores will reflect the image quality relation (i.e., a less distorted image will receive a lower score). We look for an optimal dimensional reduction mapping in the form of a Deep Neural Network which minimizes the violation of image quality order. Subsequently, we extend the method to order a set of images by utilizing the predicted level of the chosen distortion. We demonstrate the validity of our method on Latent Chromatic Aberration and Moire distortions, on synthetic and real datasets."
+      },
+      {
+        "doi": "10.48550/arXiv.1708.05797",
+        "title": "CLaC @ QATS: Quality Assessment for Text Simplification",
+        "url": "https://arxiv.org/abs/1708.05797",
+        "authors": "Elnaz Davoodi, Leila Kosseim",
+        "year": "2017",
+        "abstract": "This paper describes our approach to the 2016 QATS quality assessment shared task. We trained three independent Random Forest classifiers in order to assess the quality of the simplified texts in terms of grammaticality, meaning preservation and simplicity. We used the language model of Google-Ngram as feature to predict the grammaticality. Meaning preservation is predicted using two complementary approaches based on word embedding and WordNet synonyms. A wider range of features including TF-IDF, sentence length and frequency of cue phrases are used to evaluate the simplicity aspect. Overall, the accuracy of the system ranges from 33.33% for the overall aspect to 58.73% for grammaticality."
+      }
+    ]
+  },
+  "I4": {
+    "aligned": true,
+    "evidence": "Under config.json, model.py activates only standardized_dual_kernel_rali; the episodic member, robust pseudo-domain objective, multi-view consensus, uncertainty weighting, and dual linear kernel are disabled. manuscript.md accurately matches the executed path: 0.6 global/0.4 mean-patch pooling; source population standardization with the 1e-8 scale rule; Gaussian anchor targets with bandwidth 0.15; RBF bandwidths {0.5m,m,2m}; at most 512 evenly spaced Nyström landmarks; null-eigenspace truncation at the implemented machine-precision threshold; source spectral selection over ridge values {0.01,0.1,1,10}; the implementation’s distinct selection-versus-fit ridge normalizations; cosine-softmax decoding at temperature 0.25; and one clean deterministic inference view. Its uniqueness, PSD, convex-hull boundedness, patch-permutation invariance, continuity-domain, and complexity statements follow from the selected implementation. No contradictory or output-affecting unimplemented mechanism was found."
+  }
+}

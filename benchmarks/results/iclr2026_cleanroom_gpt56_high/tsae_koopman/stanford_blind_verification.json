@@ -1,0 +1,58 @@
+{
+  "pdf": "/var/tmp/ost-clean-iclr2026/tsae_koopman/manuscript.pdf",
+  "seconds": 53.81,
+  "numerical_score": 5.0,
+  "raw_score": 4.95,
+  "fine_weighted_score": 6.11,
+  "positive_count": 2,
+  "neutral_count": 4,
+  "negative_count": 1,
+  "triple_scores": {
+    "Claims_Support": 0,
+    "Experimental_Soundness": -1,
+    "Writing_Clarity": 1,
+    "Prior_Work_Context": 0,
+    "Question_Importance": 1,
+    "Originality": 0,
+    "Value_to_Community": 0
+  },
+  "triple_reasons": {
+    "Claims_Support": "Reported held-out results support the narrowly stated reconstruction and composite-loss advantages, and limitations are explicit. Mechanistic attribution and external validity remain limited.",
+    "Experimental_Soundness": "Despite held-out evaluation and paired intervals, decisive temporal and sparsity-matched ablations are absent, and dictionary adaptation is tested on a different configuration. These omissions prevent clean attribution of the central improvement.",
+    "Writing_Clarity": "The paper is well organized and provides explicit objectives, algorithms, numerical conditions, and limitations. Minor extraction artifacts do not materially impair understanding.",
+    "Prior_Work_Context": "Relevant sparse-autoencoder and retrieved dictionary-learning work is discussed adequately, but closest-method differentiation and modern empirical comparisons are incomplete.",
+    "Question_Importance": "Learning useful sparse representations while exploiting sequential structure addresses a broadly relevant representation-learning and interpretability problem.",
+    "Originality": "The method is a cohesive integration of established sparse coding, temporal smoothing, bias estimation, projected coordinate updates, and numerical safeguards; no substantial new structural theorem or mechanism is established.",
+    "Value_to_Community": "The numerical specification and documented reconstruction-support tradeoff offer focused value, but uncertain dataset provenance, narrow scale, and missing causal comparisons limit broader use."
+  },
+  "fine_scores_10": {
+    "Claims_Support": 6.0,
+    "Experimental_Soundness": 4.0,
+    "Writing_Clarity": 8.0,
+    "Prior_Work_Context": 6.0,
+    "Question_Importance": 7.5,
+    "Originality": 4.5,
+    "Value_to_Community": 5.0
+  },
+  "sections": {
+    "summary": "The paper combines nonnegative sparse coding, quadratic temporal regularization, a learned decoder bias, and alternating dictionary updates. It reports substantial held-out reconstruction and composite-loss improvements, accompanied by denser activations, worse support F1, and substantially greater runtime. The mathematical discussion appropriately limits convergence claims, but the empirical design does not isolate the proposed temporal mechanism from sparsity and optimization differences.",
+    "strengths": "The objective, gradients, constraints, update rules, stopping conditions, and finite-search failure paths are specified explicitly. The paper distinguishes convex coding from nonconvex dictionary learning and acknowledges that tolerance safeguards do not establish monotonic convergence. Separate validation and test results, paired sequence-level confidence intervals, component ablations, and stopping-tolerance sensitivity checks provide useful evidence. Reconstruction gains and support-recovery losses are reported candidly.",
+    "weaknesses": "The dataset source, generation or acquisition process, sequence lengths, training-set size, split construction, and probe protocol are insufficiently described. There is no final-method temporal-regularization ablation, no sparsity-matched reconstruction comparison, and no clean final-method dictionary-adaptation ablation. Baseline training budgets, optimization accuracy, biases, and hyperparameter tuning are unspecified. Uncertainty excludes training and initialization variability. The algorithm largely integrates established components, while realistic representation-learning validation and scalability evidence are absent.",
+    "detailed_comments": "Mathematics: The coding gradient, Lipschitz upper bound, nonnegative proximal update, residual-mean bias optimum, and dictionary-coordinate curvature are consistent with the stated objective. The temporally constant dictionary-nullspace argument correctly establishes lack of strict convexity, without establishing nonuniqueness of every constrained solution. The standard O(1/i) result should be stated for an explicitly specified exact step schedule; merely imposing an upper step bound does not guarantee that rate for arbitrarily vanishing steps. Tolerance-relaxed acceptance alone also does not recover the exact convergence theorem. A 300-iteration cap does not certify the requested KKT tolerance, so the paper should report achieved residuals and cap-hit frequencies rather than imply all returned codes meet tolerance. Attribution: Validation active count increases from 16.55 to 40.21 while support F1 decreases from 0.3919 to 0.2940. Consequently, reconstruction-versus-sparsity frontiers are necessary to assess whether the gain exceeds a change in operating point. Removing the bias changes composite loss by only 0.001809, and removing backtracking changes it by 0.000365, versus the 0.187190 baseline gap. These effects do not explain most of the improvement. The dictionary-learning comparison uses a preceding estimator, and temporal coupling is never removed from the final estimator. Statistics and validity: The paired intervals quantify across-sequence differences for the fitted models, not reproducibility across training runs. No evidence establishes diverse domains, realistic model activations, or larger-scale behavior. Sensitivity checks address termination accuracy but not lambda, gamma, dictionary width, pass count, or noise and temporal regimes. Baseline parity is especially consequential given the approximately 68-fold reported runtime difference. Prior work: The retrieved dictionary-learning, predictive-coding, and NOODL references are discussed with appropriately limited transfer of guarantees. However, the contribution is not formally or empirically distinguished from a comparably optimized conventional temporal dictionary-learning estimator. The laser-irradiation reference is unrelated to the method and appears only in the bibliography; it should be removed or explicitly justified.",
+    "questions": "What are the dataset provenance, sequence lengths, training size, split randomization, and probe training protocol? What happens when gamma is set to zero in the otherwise unchanged final estimator? Do gains persist at matched active counts and matched compute or convergence budgets? Can dictionary adaptation be ablated directly from the final configuration? How variable are results across initial dictionaries and training samples? What fraction of coding calls reaches the iteration cap without meeting KKT tolerance? Can the method be evaluated on actual neural activation sequences across multiple models or domains?",
+    "assessment": "Below the ICLR acceptance threshold in its current form. The paper is clear and unusually candid about numerical limitations, and its reported reconstruction improvement is meaningful within the evaluated setting. However, decisive causal comparisons are missing, empirical provenance and baseline parity are underdocumented, and the theoretical contribution primarily restates standard properties. Stronger attribution and realistic multi-domain validation are needed."
+  },
+  "calibration": {
+    "intercept": 3.95,
+    "weights": {
+      "Claims_Support": 0.725,
+      "Experimental_Soundness": 0.825,
+      "Writing_Clarity": 0.55,
+      "Prior_Work_Context": 1.0,
+      "Question_Importance": 1.275,
+      "Originality": 0.35,
+      "Value_to_Community": 0.275
+    },
+    "note": "Exact 7D linear regression fitted across all 10 official paperreview.ai ICLR reports (0.0 rounding error at 1 decimal place)"
+  }
+}

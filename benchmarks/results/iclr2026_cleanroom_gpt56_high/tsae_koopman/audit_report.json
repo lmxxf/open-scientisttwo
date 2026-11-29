@@ -1,0 +1,143 @@
+{
+  "I1": {
+    "pass_": true,
+    "claims": 36
+  },
+  "I2": {
+    "pass_": true,
+    "hashes": {
+      "eval.py": "6333704ab193bed4a37d5317bbe963909cf6a6848223800098e303298aadaa77",
+      "data.py": "1dbc29b6bfd8c98c1d48fe000f978cd3d3a4b41c2a89b8bcea37cd72ac21cd1e",
+      "task_spec.json": "fe2e4b59e67b5fd74cc3f537f90f6e8d45a07aa9170c3c053157fb3a95a3d131"
+    }
+  },
+  "I3": {
+    "pass_": true,
+    "references": [
+      {
+        "doi": "10.48550/arXiv.2511.05541",
+        "title": "Temporal Sparse Autoencoders: Leveraging the Sequential Nature of Language for Interpretability",
+        "url": "https://arxiv.org/abs/2511.05541",
+        "authors": "Usha Bhalla, Alex Oesterling, Claudio Mayrink Verdun, Himabindu Lakkaraju et al.",
+        "year": "2025",
+        "abstract": "Translating the internal representations and computations of models into concepts that humans can understand is a key goal of interpretability. While recent dictionary learning methods such as Sparse Autoencoders (SAEs) provide a promising route to discover human-interpretable features, they often only recover token-specific, noisy, or highly local concepts. We argue that this limitation stems from neglecting the temporal structure of language, where semantic content typically evolves smoothly over sequences. Building on this insight, we introduce Temporal Sparse Autoencoders (T-SAEs), which incorporate a novel contrastive loss encouraging consistent activations of high-level features over adjacent tokens. This simple yet powerful modification enables SAEs to disentangle semantic from syntactic features in a self-supervised manner. Across multiple datasets and models, T-SAEs recover smoo"
+      },
+      {
+        "doi": "10.48550/arXiv.2408.05147",
+        "title": "Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2",
+        "url": "https://arxiv.org/abs/2408.05147",
+        "authors": "Tom Lieberum, Senthooran Rajamanoharan, Arthur Conmy, Lewis Smith et al.",
+        "year": "2024",
+        "abstract": "Sparse autoencoders (SAEs) are an unsupervised method for learning a sparse decomposition of a neural network's latent representations into seemingly interpretable features. Despite recent excitement about their potential, research applications outside of industry are limited by the high cost of training a comprehensive suite of SAEs. In this work, we introduce Gemma Scope, an open suite of JumpReLU SAEs trained on all layers and sub-layers of Gemma 2 2B and 9B and select layers of Gemma 2 27B base models. We primarily train SAEs on the Gemma 2 pre-trained models, but additionally release SAEs trained on instruction-tuned Gemma 2 9B for comparison. We evaluate the quality of each SAE on standard metrics and release these results. We hope that by releasing these SAE weights, we can help make more ambitious safety and interpretability research easier for the community. Weights and a tutori"
+      },
+      {
+        "doi": "10.48550/arXiv.2407.14435",
+        "title": "Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders",
+        "url": "https://arxiv.org/abs/2407.14435",
+        "authors": "Senthooran Rajamanoharan, Tom Lieberum, Nicolas Sonnerat, Arthur Conmy et al.",
+        "year": "2024",
+        "abstract": "Sparse autoencoders (SAEs) are a promising unsupervised approach for identifying causally relevant and interpretable linear features in a language model's (LM) activations. To be useful for downstream tasks, SAEs need to decompose LM activations faithfully; yet to be interpretable the decomposition must be sparse -- two objectives that are in tension. In this paper, we introduce JumpReLU SAEs, which achieve state-of-the-art reconstruction fidelity at a given sparsity level on Gemma 2 9B activations, compared to other recent advances such as Gated and TopK SAEs. We also show that this improvement does not come at the cost of interpretability through manual and automated interpretability studies. JumpReLU SAEs are a simple modification of vanilla (ReLU) SAEs -- where we replace the ReLU with a discontinuous JumpReLU activation function -- and are similarly efficient to train and run. By utilising straight-through-estimators (STEs) in a principled manner, we show how it is possible to train JumpReLU SAEs effectively despite the discontinuous JumpReLU function introduced in the SAE's forward pass. Similarly, we use STEs to directly train L0 to be sparse, instead of training on proxies such as L1, avoiding problems like shrinkage."
+      },
+      {
+        "doi": "10.48550/arXiv.2406.04093",
+        "title": "Scaling and evaluating sparse autoencoders",
+        "url": "https://arxiv.org/abs/2406.04093",
+        "authors": "Leo Gao, Tom Dupré la Tour, Henk Tillman, Gabriel Goh et al.",
+        "year": "2024",
+        "abstract": "Sparse autoencoders provide a promising unsupervised approach for extracting interpretable features from a language model by reconstructing activations from a sparse bottleneck layer. Since language models learn many concepts, autoencoders need to be very large to recover all relevant features. However, studying the properties of autoencoder scaling is difficult due to the need to balance reconstruction and sparsity objectives and the presence of dead latents. We propose using k-sparse autoencoders [Makhzani and Frey, 2013] to directly control sparsity, simplifying tuning and improving the reconstruction-sparsity frontier. Additionally, we find modifications that result in few dead latents, even at the largest scales we tried. Using these techniques, we find clean scaling laws with respect to autoencoder size and sparsity. We also introduce several new metrics for evaluating feature qual"
+      },
+      {
+        "doi": "10.48550/arXiv.2404.16014",
+        "title": "Improving Dictionary Learning with Gated Sparse Autoencoders",
+        "url": "https://arxiv.org/abs/2404.16014",
+        "authors": "Senthooran Rajamanoharan, Arthur Conmy, Lewis Smith, Tom Lieberum et al.",
+        "year": "2024",
+        "abstract": "Recent work has found that sparse autoencoders (SAEs) are an effective technique for unsupervised discovery of interpretable features in language models' (LMs) activations, by finding sparse, linear reconstructions of LM activations. We introduce the Gated Sparse Autoencoder (Gated SAE), which achieves a Pareto improvement over training with prevailing methods. In SAEs, the L1 penalty used to encourage sparsity introduces many undesirable biases, such as shrinkage -- systematic underestimation of feature activations. The key insight of Gated SAEs is to separate the functionality of (a) determining which directions to use and (b) estimating the magnitudes of those directions: this enables us to apply the L1 penalty only to the former, limiting the scope of undesirable side effects. Through training SAEs on LMs of up to 7B parameters we find that, in typical hyper-parameter ranges, Gated SAEs solve shrinkage, are similarly interpretable, and require half as many firing features to achieve comparable reconstruction fidelity."
+      },
+      {
+        "doi": "10.48550/arXiv.2309.08600",
+        "title": "Sparse Autoencoders Find Highly Interpretable Features in Language Models",
+        "url": "https://arxiv.org/abs/2309.08600",
+        "authors": "Hoagy Cunningham, Aidan Ewart, Logan Riggs, Robert Huben et al.",
+        "year": "2023",
+        "abstract": "One of the roadblocks to a better understanding of neural networks' internals is \\textit{polysemanticity}, where neurons appear to activate in multiple, semantically distinct contexts. Polysemanticity prevents us from identifying concise, human-understandable explanations for what neural networks are doing internally. One hypothesised cause of polysemanticity is \\textit{superposition}, where neural networks represent more features than they have neurons by assigning features to an overcomplete set of directions in activation space, rather than to individual neurons. Here, we attempt to identify those directions, using sparse autoencoders to reconstruct the internal activations of a language model. These autoencoders learn sets of sparsely activating features that are more interpretable and monosemantic than directions identified by alternative approaches, where interpretability is measur"
+      },
+      {
+        "doi": "10.48550/arXiv.2002.00741",
+        "title": "Déjà vu: A Contextualized Temporal Attention Mechanism for Sequential Recommendation",
+        "url": "https://arxiv.org/abs/2002.00741",
+        "authors": "Jibang Wu, Renqin Cai, Hongning Wang",
+        "year": "2020",
+        "abstract": "Predicting users' preferences based on their sequential behaviors in history is challenging and crucial for modern recommender systems. Most existing sequential recommendation algorithms focus on transitional structure among the sequential actions, but largely ignore the temporal and context information, when modeling the influence of a historical event to current prediction. In this paper, we argue that the influence from the past events on a user's current action should vary over the course of time and under different context. Thus, we propose a Contextualized Temporal Attention Mechanism that learns to weigh historical actions' influence on not only what action it is, but also when and how the action took place. More specifically, to dynamically calibrate the relative input dependence from the self-attention mechanism, we deploy multiple parameterized kernel functions to learn various temporal dynamics, and then use the context information to determine which of these reweighing kernels to follow for each input. In empirical evaluations on two large public recommendation datasets, our model consistently outperformed an extensive set of state-of-the-art sequential recommendation methods."
+      },
+      {
+        "doi": "10.48550/arXiv.2506.01197",
+        "title": "Incorporating Hierarchical Semantics in Sparse Autoencoder Architectures",
+        "url": "https://arxiv.org/abs/2506.01197",
+        "authors": "Mark Muchane, Sean Richardson, Kiho Park, Victor Veitch",
+        "year": "2025",
+        "abstract": "Sparse dictionary learning (and, in particular, sparse autoencoders) attempts to learn a set of human-understandable concepts that can explain variation on an abstract space. A basic limitation of this approach is that it neither exploits nor represents the semantic relationships between the learned concepts. In this paper, we introduce a modified SAE architecture that explicitly models a semantic hierarchy of concepts. Application of this architecture to the internal representations of large language models shows both that semantic hierarchy can be learned, and that doing so improves both reconstruction and interpretability. Additionally, the architecture leads to significant improvements in computational efficiency."
+      },
+      {
+        "doi": "10.48550/arXiv.2103.13615",
+        "title": "A map of approaches to temporal networks",
+        "url": "https://arxiv.org/abs/2103.13615",
+        "authors": "Petter Holme, Jari Saramäki",
+        "year": "2021",
+        "abstract": "The study of temporal networks is motivated by the simple and important observation that just as network structure can affect dynamics, so can structure in time. Just as network topology can teach us about the system in question, so can its temporal characteristics. In many cases, leaving out either one of these components would lead to an incomplete understanding of the system or poor predictions. We argue that including time into network modeling inevitably leads researchers away from the trodden paths of network science. Temporal network theory requires something different -- new methods, new concepts, new questions -- compared to static networks. In this introductory chapter, we overview the ideas that the field of temporal networks has brought forward in the last decade. We also place the contributions to the current volume on this map of temporal-network approaches."
+      },
+      {
+        "doi": "10.48550/arXiv.1406.7762",
+        "title": "Comparison between illumination model and hydrodynamic simulation for a Direct Drive laser irradiated target",
+        "url": "https://arxiv.org/abs/1406.7762",
+        "authors": "M. Temporal, B. Canaud, W. J. Garbett, R. Ramis",
+        "year": "2014",
+        "abstract": "A spherical target irradiated by laser beams located at 49o and 131o with respect to the polar axis has been considered. The illumination model has been used to evaluate the irradiation non-uniformity assuming circular and elliptical super-gaussian laser intensity profiles and the irradiation scheme has been optimized by means of the Polar Direct Drive technique. A parametric study has been performed providing the irradiation non-uniformity as a function of the Polar Direct Drive displacement and of the laser intensity profile parameters. Moreover, two-dimensional axis-symmetric hydrodynamic simulations have been performed for a plastic sphere irradiated by laser beams characterized by a constant flat temporal power pulse. In these simulations the front of the inward shock wave has been tracked providing the time-evolution of any non-uniformity. The results provided by the two methods - illumination model and hydrodynamic data - have been compared and it is found that the illumination model reproduces the main behaviour exhibited by the hydrodynamic data. The two models provide compatible values for the optimum Polar Direct Drive parameter and similar optimal super-gaussian profiles."
+      },
+      {
+        "doi": "10.48550/arXiv.2304.00571",
+        "title": "DropMAE: Learning Representations via Masked Autoencoders with Spatial-Attention Dropout for Temporal Matching Tasks",
+        "url": "https://arxiv.org/abs/2304.00571",
+        "authors": "Qiangqiang Wu, Tianyu Yang, Ziquan Liu, Wei Lin et al.",
+        "year": "2023",
+        "abstract": "This paper studies masked autoencoder (MAE) video pre-training for various temporal matching-based downstream tasks, i.e., object-level tracking tasks including video object tracking (VOT) and video object segmentation (VOS), self-supervised visual correspondence learning, dense tracking tasks including optical flow estimation and long-term point tracking, and 3D point cloud tracking. Specifically, our work explores to provide a general representation to boost the temporal matching ability in various downstream tracking tasks. To achieve this, we firstly find that a simple extension of MAE, which randomly masks out frame patches in videos and reconstruct the frame pixels, heavily relies on spatial cues while ignoring temporal relations for frame reconstruction, thus leading to sub-optimal temporal matching representations. To alleviate this, we propose DropMAE, which adaptively performs spatial-attention dropout in the frame reconstruction to facilitate temporal correspondence learning in videos. We obtain several important findings with DropMAE: 1) DropMAE is a strong and efficient temporal matching learner, which achieves better fine-tuning results on matching-based tasks than the ImageNet-based MAE with 2x faster pre-training speed. 2) DropMAE is effective for different tracking tasks, i.e., object-level matching tasks including VOT and VOS, dense tracking tasks including optical flow estimation and tracking any point (TAP), and even 3D tracking in the different modality of point cloud data. Since none exists, we build ViT-based trackers for different downstream tracking tasks, and our pre-trained DropMAE model can be directly loaded in these ViT-based trackers for fine-tuning without further modifications. Experiments on 6 downstream tracking tasks demonstrate the e"
+      },
+      {
+        "doi": "10.48550/arXiv.1109.2389",
+        "title": "A Probabilistic Framework for Discriminative Dictionary Learning",
+        "url": "https://arxiv.org/abs/1109.2389",
+        "authors": "Bernard Ghanem, Narendra Ahuja",
+        "year": "2011",
+        "abstract": "In this paper, we address the problem of discriminative dictionary learning (DDL), where sparse linear representation and classification are combined in a probabilistic framework. As such, a single discriminative dictionary and linear binary classifiers are learned jointly. By encoding sparse representation and discriminative classification models in a MAP setting, we propose a general optimization framework that allows for a data-driven tradeoff between faithful representation and accurate classification. As opposed to previous work, our learning methodology is capable of incorporating a diverse family of classification cost functions (including those used in popular boosting methods), while avoiding the need for involved optimization techniques. We show that DDL can be solved by a sequence of updates that make use of well-known and well-studied sparse coding and dictionary learning alg"
+      },
+      {
+        "doi": "10.48550/arXiv.1407.5155",
+        "title": "Sparse and spurious: dictionary learning with noise and outliers",
+        "url": "https://arxiv.org/abs/1407.5155",
+        "authors": "Rémi Gribonval, Rodolphe Jenatton, Francis Bach",
+        "year": "2014",
+        "abstract": "A popular approach within the signal processing and machine learning communities consists in modelling signals as sparse linear combinations of atoms selected from a learned dictionary. While this paradigm has led to numerous empirical successes in various fields ranging from image to audio processing, there have only been a few theoretical arguments supporting these evidences. In particular, sparse coding, or sparse dictionary learning, relies on a non-convex procedure whose local minima have not been fully analyzed yet. In this paper, we consider a probabilistic model of sparse signals, and show that, with high probability, sparse coding admits a local minimum around the reference dictionary generating the signals. Our study takes into account the case of over-complete dictionaries, noisy signals, and possible outliers, thus extending previous work limited to noiseless settings and/or "
+      },
+      {
+        "doi": "10.48550/arXiv.1902.11261",
+        "title": "NOODL: Provable Online Dictionary Learning and Sparse Coding",
+        "url": "https://arxiv.org/abs/1902.11261",
+        "authors": "Sirisha Rambhatla, Xingguo Li, Jarvis Haupt",
+        "year": "2019",
+        "abstract": "We consider the dictionary learning problem, where the aim is to model the given data as a linear combination of a few columns of a matrix known as a dictionary, where the sparse weights forming the linear combination are known as coefficients. Since the dictionary and coefficients, parameterizing the linear model are unknown, the corresponding optimization is inherently non-convex. This was a major challenge until recently, when provable algorithms for dictionary learning were proposed. Yet, these provide guarantees only on the recovery of the dictionary, without explicit recovery guarantees on the coefficients. Moreover, any estimation error in the dictionary adversely impacts the ability to successfully localize and estimate the coefficients. This potentially limits the utility of existing provable dictionary learning methods in applications where coefficient recovery is of interest. To this end, we develop NOODL: a simple Neurally plausible alternating Optimization-based Online Dictionary Learning algorithm, which recovers both the dictionary and coefficients exactly at a geometric rate, when initialized appropriately. Our algorithm, NOODL, is also scalable and amenable for large scale distributed implementations in neural architectures, by which we mean that it only involves simple linear and non-linear operations. Finally, we corroborate these theoretical results via experimental evaluation of the proposed algorithm with the current state-of-the-art techniques. Keywords: dictionary learning, provable dictionary learning, online dictionary learning, non-convex, sparse coding, support recovery, iterative hard thresholding, matrix factorization, neural architectures, neural networks, noodl, sparse representations, sparse signal processing."
+      },
+      {
+        "doi": "10.48550/arXiv.1202.4050",
+        "title": "On the Sample Complexity of Predictive Sparse Coding",
+        "url": "https://arxiv.org/abs/1202.4050",
+        "authors": "Nishant A. Mehta, Alexander G. Gray",
+        "year": "2012",
+        "abstract": "The goal of predictive sparse coding is to learn a representation of examples as sparse linear combinations of elements from a dictionary, such that a learned hypothesis linear in the new representation performs well on a predictive task. Predictive sparse coding algorithms recently have demonstrated impressive performance on a variety of supervised tasks, but their generalization properties have not been studied. We establish the first generalization error bounds for predictive sparse coding, covering two settings: 1) the overcomplete setting, where the number of features k exceeds the original dimensionality d; and 2) the high or infinite-dimensional setting, where only dimension-free bounds are useful. Both learning bounds intimately depend on stability properties of the learned sparse encoder, as measured on the training sample. Consequently, we first present a fundamental stability result for the LASSO, a result characterizing the stability of the sparse codes with respect to perturbations to the dictionary. In the overcomplete setting, we present an estimation error bound that decays as \\tilde{O}(sqrt(d k/m)) with respect to d and k. In the high or infinite-dimensional setting, we show a dimension-free bound that is \\tilde{O}(sqrt(k^2 s / m)) with respect to k and s, where s is an upper bound on the number of non-zeros in the sparse code for any training data point."
+      }
+    ]
+  },
+  "I4": {
+    "aligned": true,
+    "evidence": "The manuscript matches the executed configuration: explicit booleans override descriptive fields, so pseudo-Huber loss, MAD calibration, median bias initialization, input centering, and FISTA are inactive. The active path uses float64 squared loss; zero-initialized trainable bias updated by the residual mean; nonnegative L1 codes with lambda=0.12; quadratic temporal penalty gamma=0.12; spectral-step unaccelerated proximal gradient with 32-trial majorizer backtracking, 40-trial tolerance-relaxed objective recovery, relative and KKT stopping at 1e-6 and 1e-5, and a 300-iteration cap; matched train/evaluation tolerances; four alternating passes; projected, line-searched sequential dictionary updates; and tolerance-relaxed code, bias, dictionary, and pass-level acceptance. The stated objective, gradients, KKT residual, update equations, rollback thresholds, initialization behavior, exhaustion paths, complexity bounds, and qualified convergence claims agree with model.py, including the fact that finite searches and positive tolerances do not guarantee a strictly nonincreasing sequence or unconditional convergence."
+  }
+}

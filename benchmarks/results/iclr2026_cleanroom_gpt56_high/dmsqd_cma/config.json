@@ -1,0 +1,20 @@
+{
+  "algorithm": "boundary_corrected_sep_cma_mae",
+  "evolution_paths": true,
+  "cumulative_step_size_adaptation": true,
+  "rank_one_update": true,
+  "rank_mu_update": false,
+  "sigma_init_scale": 0.38,
+  "sigma_min": 0.001,
+  "sigma_max": 2.5,
+  "bound_handler": "mirror_reflection",
+  "adaptation_displacement": "realized_post_bound",
+  "restart_triggers": [
+    "no_archive_improvement_5_generations",
+    "sigma_at_floor",
+    "covariance_condition_above_1000000"
+  ],
+  "restart_distribution": "uniform_full_domain",
+  "use_mirror_reflection": false,
+  "restart_on_no_archive_improvement": false
+}

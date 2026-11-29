@@ -1,0 +1,143 @@
+{
+  "I1": {
+    "pass_": true,
+    "claims": 32
+  },
+  "I2": {
+    "pass_": true,
+    "hashes": {
+      "eval.py": "911aab1015d6d201924fafa9261bf7109f92642b8de53926a7c88ad302ed5bc9",
+      "data.py": "ca89b7fb8f947983efaf59a96feabd5cc6a17e48658e8f555f31eafad048fc09",
+      "task_spec.json": "28e921f8e7dc6cdbc6116a03116d3bfe38fc08e9d7d72e03eaa6f6be90becbfb"
+    }
+  },
+  "I3": {
+    "pass_": true,
+    "references": [
+      {
+        "doi": "10.48550/arXiv.2602.18473",
+        "title": "Decentralized Attention Fails Centralized Signals: Rethinking Transformers for Medical Time Series",
+        "url": "https://arxiv.org/abs/2602.18473",
+        "authors": "Guoqi Yu, Juncheng Wang, Chen Yang, Jing Qin et al.",
+        "year": "2026",
+        "abstract": "Accurate analysis of medical time series (MedTS) data, such as electroencephalography (EEG) and electrocardiography (ECG), plays a pivotal role in healthcare applications, including the diagnosis of brain and heart diseases. MedTS data typically exhibit two critical patterns: temporal dependencies within individual channels and channel dependencies across multiple channels. While recent advances in deep learning have leveraged Transformer-based models to effectively capture temporal dependencies, they often struggle with modeling channel dependencies. This limitation stems from a structural mismatch: MedTS signals are inherently centralized, whereas the Transformer's attention mechanism is decentralized, making it less effective at capturing global synchronization and unified waveform patterns. To address this mismatch, we propose CoTAR (Core Token Aggregation-Redistribution), a centralized MLP-based module designed to replace decentralized attention. Instead of allowing all tokens to interact directly, as in standard attention, CoTAR introduces a global core token that serves as a proxy to facilitate inter-token interactions, thereby enforcing a centralized aggregation and redistribution strategy. This design not only better aligns with the centralized nature of MedTS signals but also reduces computational complexity from quadratic to linear. Experiments on five benchmarks validate the superiority of our method in both effectiveness and efficiency, achieving up to a 11.6% improvement on the APAVA dataset, while using only 33% of the memory and 20% of the inference time compared to the previous state of the art. Code and all training scripts are available at https://github.com/Levi-Ackman/TeCh."
+      },
+      {
+        "doi": "10.48550/arXiv.2503.15578",
+        "title": "MedSpaformer: a Transferable Transformer with Multi-granularity Token Sparsification for Medical Time Series Classification",
+        "url": "https://arxiv.org/abs/2503.15578",
+        "authors": "Jiexia Ye, Weiqi Zhang, Ziyue Li, Jia Li et al.",
+        "year": "2025",
+        "abstract": "Accurate medical time series (MedTS) classification is essential for effective clinical diagnosis, yet remains challenging due to complex multi-channel temporal dependencies, information redundancy, and label scarcity. While transformer-based models have shown promise in time series analysis, most are designed for forecasting tasks and fail to fully exploit the unique characteristics of MedTS. In this paper, we introduce MedSpaformer, a transformer-based framework tailored for MedTS classification. It incorporates a sparse token-based dual-attention mechanism that enables global context modeling and token sparsification, allowing dynamic feature refinement by focusing on informative tokens while reducing redundancy. This mechanism is integrated into a multi-granularity cross-channel encoding scheme to capture intra- and inter-granularity temporal dependencies and inter-channel correlations, enabling progressive refinement of task-relevant patterns in medical signals. The sparsification design allows our model to flexibly accommodate inputs with variable lengths and channel dimensions. We also introduce an adaptive label encoder to extract label semantics and address cross-dataset label space misalignment. Together, these components enhance the model's transferability across heterogeneous medical datasets, which helps alleviate the challenge of label scarcity. Our model outperforms 13 baselines across 7 medical datasets under supervised learning. It also excels in few-shot learning and demonstrates zero-shot capability in both in-domain and cross-domain diagnostics. These results highlight MedSpaformer's robustness and its potential as a unified solution for MedTS classification across diverse settings."
+      },
+      {
+        "doi": "10.48550/arXiv.2502.04515",
+        "title": "MedGNN: Towards Multi-resolution Spatiotemporal Graph Learning for Medical Time Series Classification",
+        "url": "https://arxiv.org/abs/2502.04515",
+        "authors": "Wei Fan, Jingru Fei, Dingyu Guo, Kun Yi et al.",
+        "year": "2025",
+        "abstract": "Medical time series has been playing a vital role in real-world healthcare systems as valuable information in monitoring health conditions of patients. Accurate classification for medical time series, e.g., Electrocardiography (ECG) signals, can help for early detection and diagnosis. Traditional methods towards medical time series classification rely on handcrafted feature extraction and statistical methods; with the recent advancement of artificial intelligence, the machine learning and deep learning methods have become more popular. However, existing methods often fail to fully model the complex spatial dynamics under different scales, which ignore the dynamic multi-resolution spatial and temporal joint inter-dependencies. Moreover, they are less likely to consider the special baseline wander problem as well as the multi-view characteristics of medical time series, which largely hinders their prediction performance. To address these limitations, we propose a Multi-resolution Spatiotemporal Graph Learning framework, MedGNN, for medical time series classification. Specifically, we first propose to construct multi-resolution adaptive graph structures to learn dynamic multi-scale embeddings. Then, to address the baseline wander problem, we propose Difference Attention Networks to operate self-attention mechanisms on the finite difference for temporal modeling. Moreover, to learn the multi-view characteristics, we utilize the Frequency Convolution Networks to capture complementary information of medical time series from the frequency domain. In addition, we introduce the Multi-resolution Graph Transformer architecture to model the dynamic dependencies and fuse the information from different resolutions. Finally, we have conducted extensive experiments on multiple medical "
+      },
+      {
+        "doi": "10.48550/arXiv.2405.19363",
+        "title": "Medformer: A Multi-Granularity Patching Transformer for Medical Time-Series Classification",
+        "url": "https://arxiv.org/abs/2405.19363",
+        "authors": "Yihe Wang, Nan Huang, Taida Li, Yujun Yan et al.",
+        "year": "2024",
+        "abstract": "Medical time series (MedTS) data, such as Electroencephalography (EEG) and Electrocardiography (ECG), play a crucial role in healthcare, such as diagnosing brain and heart diseases. Existing methods for MedTS classification primarily rely on handcrafted biomarkers extraction and CNN-based models, with limited exploration of transformer-based models. In this paper, we introduce Medformer, a multi-granularity patching transformer tailored specifically for MedTS classification. Our method incorporates three novel mechanisms to leverage the unique characteristics of MedTS: cross-channel patching to leverage inter-channel correlations, multi-granularity embedding for capturing features at different scales, and two-stage (intra- and inter-granularity) multi-granularity self-attention for learning features and correlations within and among granularities. We conduct extensive experiments on five public datasets under both subject-dependent and challenging subject-independent setups. Results demonstrate Medformer's superiority over 10 baselines, achieving top averaged ranking across five datasets on all six evaluation metrics. These findings underscore the significant impact of our method on healthcare applications, such as diagnosing Myocardial Infarction, Alzheimer's, and Parkinson's disease. We release the source code at https://github.com/DL4mHealth/Medformer."
+      },
+      {
+        "doi": "10.48550/arXiv.2310.06625",
+        "title": "iTransformer: Inverted Transformers Are Effective for Time Series Forecasting",
+        "url": "https://arxiv.org/abs/2310.06625",
+        "authors": "Yong Liu, Tengge Hu, Haoran Zhang, Haixu Wu et al.",
+        "year": "2023",
+        "abstract": "The recent boom of linear forecasting models questions the ongoing passion for architectural modifications of Transformer-based forecasters. These forecasters leverage Transformers to model the global dependencies over temporal tokens of time series, with each token formed by multiple variates of the same timestamp. However, Transformers are challenged in forecasting series with larger lookback windows due to performance degradation and computation explosion. Besides, the embedding for each temporal token fuses multiple variates that represent potential delayed events and distinct physical measurements, which may fail in learning variate-centric representations and result in meaningless attention maps. In this work, we reflect on the competent duties of Transformer components and repurpose the Transformer architecture without any modification to the basic components. We propose iTransfor"
+      },
+      {
+        "doi": "10.48550/arXiv.2305.10351",
+        "title": "BIOT: Cross-data Biosignal Learning in the Wild",
+        "url": "https://arxiv.org/abs/2305.10351",
+        "authors": "Chaoqi Yang, M. Brandon Westover, Jimeng Sun",
+        "year": "2023",
+        "abstract": "Biological signals, such as electroencephalograms (EEG), play a crucial role in numerous clinical applications, exhibiting diverse data formats and quality profiles. Current deep learning models for biosignals are typically specialized for specific datasets and clinical settings, limiting their broader applicability. Motivated by the success of large language models in text processing, we explore the development of foundational models that are trained from multiple data sources and can be fine-tuned on different downstream biosignal tasks. To overcome the unique challenges associated with biosignals of various formats, such as mismatched channels, variable sample lengths, and prevalent missing values, we propose a Biosignal Transformer (\\method). The proposed \\method model can enable cross-data learning with mismatched channels, variable lengths, and missing values by tokenizing diverse biosignals into unified \"biosignal sentences\". Specifically, we tokenize each channel into fixed-length segments containing local signal features, flattening them to form consistent \"sentences\". Channel embeddings and {\\em relative} position embeddings are added to preserve spatio-temporal features. The \\method model is versatile and applicable to various biosignal learning settings across different datasets, including joint pre-training for larger models. Comprehensive evaluations on EEG, electrocardiogram (ECG), and human activity sensory signals demonstrate that \\method outperforms robust baselines in common settings and facilitates learning across multiple datasets with different formats. Use CHB-MIT seizure detection task as an example, our vanilla \\method model shows 3\\% improvement over baselines in balanced accuracy, and the pre-trained \\method models (optimized from other data s"
+      },
+      {
+        "doi": "10.48550/arXiv.2211.14730",
+        "title": "A Time Series is Worth 64 Words: Long-term Forecasting with Transformers",
+        "url": "https://arxiv.org/abs/2211.14730",
+        "authors": "Yuqi Nie, Nam H. Nguyen, Phanwadee Sinthong, Jayant Kalagnanam",
+        "year": "2022",
+        "abstract": "We propose an efficient design of Transformer-based models for multivariate time series forecasting and self-supervised representation learning. It is based on two key components: (i) segmentation of time series into subseries-level patches which are served as input tokens to Transformer; (ii) channel-independence where each channel contains a single univariate time series that shares the same embedding and Transformer weights across all the series. Patching design naturally has three-fold benefit: local semantic information is retained in the embedding; computation and memory usage of the attention maps are quadratically reduced given the same look-back window; and the model can attend longer history. Our channel-independent patch time series Transformer (PatchTST) can improve the long-term forecasting accuracy significantly when compared with that of SOTA Transformer-based models. We a"
+      },
+      {
+        "doi": "10.48550/arXiv.2210.02186",
+        "title": "TimesNet: Temporal 2D-Variation Modeling for General Time Series Analysis",
+        "url": "https://arxiv.org/abs/2210.02186",
+        "authors": "Haixu Wu, Tengge Hu, Yong Liu, Hang Zhou et al.",
+        "year": "2022",
+        "abstract": "Time series analysis is of immense importance in extensive applications, such as weather forecasting, anomaly detection, and action recognition. This paper focuses on temporal variation modeling, which is the common key problem of extensive analysis tasks. Previous methods attempt to accomplish this directly from the 1D time series, which is extremely challenging due to the intricate temporal patterns. Based on the observation of multi-periodicity in time series, we ravel out the complex temporal variations into the multiple intraperiod- and interperiod-variations. To tackle the limitations of 1D time series in representation capability, we extend the analysis of temporal variations into the 2D space by transforming the 1D time series into a set of 2D tensors based on multiple periods. This transformation can embed the intraperiod- and interperiod-variations into the columns and rows of "
+      },
+      {
+        "doi": "10.48550/arXiv.2405.06266",
+        "title": "A Multi-Channel Spatial-Temporal Transformer Model for Traffic Flow Forecasting",
+        "url": "https://arxiv.org/abs/2405.06266",
+        "authors": "Jianli Xiao, Baichao Long",
+        "year": "2024",
+        "abstract": "Traffic flow forecasting is a crucial task in transportation management and planning. The main challenges for traffic flow forecasting are that (1) as the length of prediction time increases, the accuracy of prediction will decrease; (2) the predicted results greatly rely on the extraction of temporal and spatial dependencies from the road networks. To overcome the challenges mentioned above, we propose a multi-channel spatial-temporal transformer model for traffic flow forecasting, which improves the accuracy of the prediction by fusing results from different channels of traffic data. Our approach leverages graph convolutional network to extract spatial features from each channel while using a transformer-based architecture to capture temporal dependencies across channels. We introduce an adaptive adjacency matrix to overcome limitations in feature extraction from fixed topological structures. Experimental results on six real-world datasets demonstrate that introducing a multi-channel mechanism into the temporal model enhances performance and our proposed model outperforms state-of-the-art models in terms of accuracy."
+      },
+      {
+        "doi": "10.48550/arXiv.2206.03186",
+        "title": "Time series aggregation for optimization: One-size-fits-all?",
+        "url": "https://arxiv.org/abs/2206.03186",
+        "authors": "Sonja Wogrin",
+        "year": "2022",
+        "abstract": "One of the fundamental problems of using optimization models that use different time series as data input, is the trade-off between model accuracy and computational tractability. To overcome the computational intractability of these full optimization models, the dimension of input data and model size is commonly reduced through time series aggregation (TSA) methods. However, traditional TSA methods often apply a one-size-fits-all approach based on the common belief that the clusters that best approximate the input data also lead to the aggregated model that best approximates the full model, while the metric that really matters - the resulting output error in optimization results - is not well addressed. In this paper, we plan to challenge this belief and show that output-error based TSA methods with theoretical underpinnings have unprecedented potential of computational efficiency and accuracy."
+      },
+      {
+        "doi": "10.48550/arXiv.2303.14295",
+        "title": "Clustering Multivariate Time Series using Energy Distance",
+        "url": "https://arxiv.org/abs/2303.14295",
+        "authors": "Richard A. Davis, Leon Fernandes, Konstantinos Fokianos",
+        "year": "2023",
+        "abstract": "A novel methodology is proposed for clustering multivariate time series data using energy distance defined in Székely and Rizzo (2013). Specifically, a dissimilarity matrix is formed using the energy distance statistic to measure separation between the finite dimensional distributions for the component time series. Once the pairwise dissimilarity matrix is calculated, a hierarchical clustering method is then applied to obtain the dendrogram. This procedure is completely nonparametric as the dissimilarities between stationary distributions are directly calculated without making any model assumptions. In order to justify this procedure, asymptotic properties of the energy distance estimates are derived for general stationary and ergodic time series. The method is illustrated in a simulation study for various component time series that are either linear or nonlinear. Finally the methodology is applied to two examples; one involves GDP of selected countries and the other is population size of various states in the U.S.A. in the years 1900 -1999."
+      },
+      {
+        "doi": "10.48550/arXiv.2508.07009",
+        "title": "Neural Channel Knowledge Map Assisted Scheduling Optimization of Active IRSs in Multi-User Systems",
+        "url": "https://arxiv.org/abs/2508.07009",
+        "authors": "Xintong Chen, Zhenyu Jiang, Jiangbin Lyu, Liqun Fu",
+        "year": "2025",
+        "abstract": "Intelligent Reflecting Surfaces (IRSs) have potential for significant performance gains in next-generation wireless networks but face key challenges, notably severe double-pathloss and complex multi-user scheduling due to hardware constraints. Active IRSs partially address pathloss but still require efficient scheduling in cell-level multi-IRS multi-user systems, whereby the overhead/delay of channel state acquisition and the scheduling complexity both rise dramatically as the user density and channel dimensions increase. Motivated by these challenges, this paper proposes a novel scheduling framework based on neural Channel Knowledge Map (CKM), designing Transformer-based deep neural networks (DNNs) to predict ergodic spectral efficiency (SE) from historical channel/throughput measurements tagged with user positions. Specifically, two cascaded networks, LPS-Net and SE-Net, are designed to predict link power statistics (LPS) and ergodic SE accurately. We further propose a low-complexity Stable Matching-Iterative Balancing (SM-IB) scheduling algorithm. Numerical evaluations verify that the proposed neural CKM significantly enhances prediction accuracy and computational efficiency, while the SM-IB algorithm effectively achieves near-optimal max-min throughput with greatly reduced complexity."
+      },
+      {
+        "doi": "10.48550/arXiv.1411.6749",
+        "title": "Analyzing DISH for Multi-Channel MAC Protocols in Wireless Networks",
+        "url": "https://arxiv.org/abs/1411.6749",
+        "authors": "Tie Luo, Mehul Motani, Vikram Srinivasan",
+        "year": "2014",
+        "abstract": "For long, node cooperation has been exploited as a data relaying mechanism. However, the wireless channel allows for much richer interaction between nodes. One such scenario is in a multi-channel environment, where transmitter-receiver pairs may make incorrect decisions (e.g., in selecting channels) but idle neighbors could help by sharing information to prevent undesirable consequences (e.g., data collisions). This represents a Distributed Information SHaring (DISH) mechanism for cooperation and suggests new ways of designing cooperative protocols. However, what is lacking is a theoretical understanding of this new notion of cooperation. In this paper, we view cooperation as a network resource and evaluate the availability of cooperation via a metric, $p_{co}$, the probability of obtaining cooperation. First, we analytically evaluate $p_{co}$ in the context of multi-channel multi-hop wireless networks. Second, we verify our analysis via simulations and the results show that our analysis accurately characterizes the behavior of $p_{co}$ as a function of underlying network parameters. This step also yields important insights into DISH with respect to network dynamics. Third, we investigate the correlation between $p_{co}$ and network performance in terms of collision rate, packet delay, and throughput. The results indicate a near-linear relationship, which may significantly simplify performance analysis for cooperative networks and suggests that $p_{co}$ be used as an appropriate performance indicator itself. Throughout this work, we utilize, as appropriate, three different DISH contexts --- model-based DISH, ideal DISH, and real DISH --- to explore $p_{co}$."
+      },
+      {
+        "doi": "10.48550/arXiv.2601.01424",
+        "title": "Unveiling the Heart-Brain Connection: An Analysis of ECG in Cognitive Performance",
+        "url": "https://arxiv.org/abs/2601.01424",
+        "authors": "Akshay Sasi, Malavika Pradeep, Nusaibah Farrukh, Rahul Venugopal et al.",
+        "year": "2026",
+        "abstract": "Understanding the interaction of neural and cardiac systems during cognitive activity is critical to advancing physiological computing. Although EEG has been the gold standard for assessing mental workload, its limited portability restricts its real-world use. Widely available ECG through wearable devices proposes a pragmatic alternative. This research investigates whether ECG signals can reliably reflect cognitive load and serve as proxies for EEG-based indicators. In this work, we present multimodal data acquired from two different paradigms involving working-memory and passive-listening tasks. For each modality, we extracted ECG time-domain HRV metrics and Catch22 descriptors against EEG spectral and Catch22 features, respectively. We propose a cross-modal XGBoost framework to project the ECG features onto EEG-representative cognitive spaces, thereby allowing workload inferences using only ECG. Our results show that ECG-derived projections expressively capture variation in cognitive states and provide good support for accurate classification. Our findings underpin ECG as an interpretable, real-time, wearable solution for everyday cognitive monitoring."
+      },
+      {
+        "doi": "10.48550/arXiv.2004.12321",
+        "title": "Federated Transfer Learning for EEG Signal Classification",
+        "url": "https://arxiv.org/abs/2004.12321",
+        "authors": "Ce Ju, Dashan Gao, Ravikiran Mane, Ben Tan et al.",
+        "year": "2020",
+        "abstract": "The success of deep learning (DL) methods in the Brain-Computer Interfaces (BCI) field for classification of electroencephalographic (EEG) recordings has been restricted by the lack of large datasets. Privacy concerns associated with EEG signals limit the possibility of constructing a large EEG-BCI dataset by the conglomeration of multiple small ones for jointly training machine learning models. Hence, in this paper, we propose a novel privacy-preserving DL architecture named federated transfer learning (FTL) for EEG classification that is based on the federated learning framework. Working with the single-trial covariance matrix, the proposed architecture extracts common discriminative information from multi-subject EEG data with the help of domain adaptation techniques. We evaluate the performance of the proposed architecture on the PhysioNet dataset for 2-class motor imagery classification. While avoiding the actual data sharing, our FTL approach achieves 2% higher classification accuracy in a subject-adaptive analysis. Also, in the absence of multi-subject data, our architecture provides 6% better accuracy compared to other state-of-the-art DL architectures."
+      }
+    ]
+  },
+  "I4": {
+    "aligned": true,
+    "evidence": "Under config.json, the executed toggles enable all 15 channel descriptors, shrunk covariance, zero-lag correlation, seven signed lag matrices, three-band complex unit-phasor features, channel identity, class balancing, and the residual MLP; sample-adaptive adjacency, message passing, and attention pooling are disabled exactly as stated. The manuscript’s normalization, feature equations, shrinkage factor 0.15, relationship score, uniform core, 1307-coordinate raw dimension for C=12 and T=96, variance filtering, clipping, Fisher selection to at most 256 features, 24-unit residual MLP, 140-step Adam training, initialization, regularization, seeding, and probability normalization match model.py. The training template is reused for evaluation, while all fitted scaling, selection, weighting, prior, and classifier quantities are training-only. The constructed top-4 adjacency is computationally inert because both message passing and attention are disabled; its fixed pre-adjacency template-degree feature is constant and removed by variance filtering. An in-memory check produced the stated active-toggle set and raw feature shape (3,1307). No contradictory active mechanism or unimplemented methodological claim was found."
+  }
+}

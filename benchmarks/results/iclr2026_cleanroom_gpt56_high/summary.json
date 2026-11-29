@@ -1,0 +1,110 @@
+{
+  "suite": "ICLR 2026 Full 5-Benchmark Clean-Room Closed-Book Suite",
+  "model": "gpt-5.6-sol",
+  "reasoning_effort": "high",
+  "success_rate": "5/5 (100%)",
+  "mean_stanford_calibrated_score": 5.48,
+  "mean_fine_weighted_score": 6.03,
+  "benchmarks": [
+    {
+      "benchmark": "pinet_hcnn",
+      "title": "Spectrally Scaled Lifted Forward–Douglas–Rachford Layers for Linearly Constrained Nonlinear Optimization",
+      "baseline_full": 0.08630918285118105,
+      "best_validation": 0.05462979989215312,
+      "final_test": 0.07135938078484255,
+      "verified_claims": 37,
+      "stanford_calibrated_score": 5.8,
+      "stanford_raw_score": 5.775,
+      "fine_weighted_score": 5.99,
+      "triple_scores": {
+        "Claims_Support": 0,
+        "Experimental_Soundness": 0,
+        "Writing_Clarity": 1,
+        "Prior_Work_Context": 0,
+        "Question_Importance": 1,
+        "Originality": 0,
+        "Value_to_Community": 0
+      }
+    },
+    {
+      "benchmark": "tsae_koopman",
+      "title": "Bias-Centered Tolerance-Safeguarded Temporal Sparse Coding for Sequential Representations",
+      "baseline_full": 0.5185900246413007,
+      "best_validation": 0.33140027611267897,
+      "final_test": 0.33832943992662856,
+      "verified_claims": 36,
+      "stanford_calibrated_score": 5.0,
+      "stanford_raw_score": 4.95,
+      "fine_weighted_score": 6.11,
+      "triple_scores": {
+        "Claims_Support": 0,
+        "Experimental_Soundness": -1,
+        "Writing_Clarity": 1,
+        "Prior_Work_Context": 0,
+        "Question_Importance": 1,
+        "Originality": 0,
+        "Value_to_Community": 0
+      }
+    },
+    {
+      "benchmark": "dmsqd_cma",
+      "title": "Realized-Step Rank-One Separable CMA-MAE for Bounded High-Dimensional Quality-Diversity Optimization",
+      "baseline_full": 0.446173537723461,
+      "best_validation": 0.4140290135097674,
+      "final_test": 0.4208368314682529,
+      "verified_claims": 36,
+      "stanford_calibrated_score": 5.8,
+      "stanford_raw_score": 5.775,
+      "fine_weighted_score": 6.18,
+      "triple_scores": {
+        "Claims_Support": 0,
+        "Experimental_Soundness": 0,
+        "Writing_Clarity": 1,
+        "Prior_Work_Context": 0,
+        "Question_Importance": 1,
+        "Originality": 0,
+        "Value_to_Community": 0
+      }
+    },
+    {
+      "benchmark": "rali_iqa",
+      "title": "Standardized Nyström Anchor Alignment for Source-Only Cross-Domain Image Quality Assessment",
+      "baseline_full": 0.7483042689459654,
+      "best_validation": 0.31804899256594643,
+      "final_test": 0.35192727653701295,
+      "verified_claims": 35,
+      "stanford_calibrated_score": 5.8,
+      "stanford_raw_score": 5.775,
+      "fine_weighted_score": 6.13,
+      "triple_scores": {
+        "Claims_Support": 0,
+        "Experimental_Soundness": 0,
+        "Writing_Clarity": 1,
+        "Prior_Work_Context": 0,
+        "Question_Importance": 1,
+        "Originality": 0,
+        "Value_to_Community": 0
+      }
+    },
+    {
+      "benchmark": "tech_medts",
+      "title": "Uniform-Core Phase–Covariance Descriptors for Subject-Independent Multichannel EEG and ECG Classification",
+      "baseline_full": 0.27126076612500827,
+      "best_validation": 0.042252109709377206,
+      "final_test": 0.04513721715093655,
+      "verified_claims": 32,
+      "stanford_calibrated_score": 5.0,
+      "stanford_raw_score": 4.95,
+      "fine_weighted_score": 5.76,
+      "triple_scores": {
+        "Claims_Support": 0,
+        "Experimental_Soundness": -1,
+        "Writing_Clarity": 1,
+        "Prior_Work_Context": 0,
+        "Question_Importance": 1,
+        "Originality": 0,
+        "Value_to_Community": 0
+      }
+    }
+  ]
+}

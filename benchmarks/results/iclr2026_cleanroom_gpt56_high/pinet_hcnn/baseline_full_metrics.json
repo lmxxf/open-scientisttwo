@@ -1,0 +1,31 @@
+{
+  "mse": 0.08630918285118105,
+  "rs_mean": 0.0031862042311688946,
+  "eq_cv_max": 3.552713678800501e-14,
+  "box_cv_max": 0.001110939395004229,
+  "cv_max": 0.001110939395004229,
+  "kkt_certified_residual_max": 0.14043469992173424,
+  "solve_time_ms": 0.5515201773960143,
+  "solve_time_student_t95_ci_ms": 0.0012993884184984122,
+  "severe_infeasibility_penalty": 0.0,
+  "baselines": {
+    "cached_dr": {
+      "mse": 0.08621783393093382,
+      "rs_mean": 0.0031862042311691986,
+      "cv_max": 0.0011109393950042845,
+      "kkt_certified_residual_max": 0.1404346999217339,
+      "solve_time_ms": 0.5496931989910081
+    },
+    "sqp_admm": {
+      "mse": 0.0562925052363687,
+      "rs_mean": 1.4329866166435876e-07,
+      "cv_max": 1.4599050800534474e-05,
+      "kkt_certified_residual_max": 1.0246405593702934e-05,
+      "solve_time_ms": 1.1112481879536062
+    }
+  },
+  "instances": 8,
+  "mode": "full",
+  "split": "validation",
+  "extra": false
+}

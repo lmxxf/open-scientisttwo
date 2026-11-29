@@ -1,0 +1,59 @@
+{
+  "success": true,
+  "best": {
+    "config": {
+      "algorithm": "interval_curvature_certified_solver",
+      "sine_extrema": "exact_per_coordinate",
+      "strong_convexity_test": "lambda_min(Q-alpha*diag(sin_max_interval))>0",
+      "lipschitz_bound": "lambda_max(Q-alpha*diag(sin_min_interval))",
+      "step_rule": "inverse_lipschitz_with_armijo_guard",
+      "validate_shapes": true,
+      "validate_finite": true,
+      "validate_bounds": true,
+      "validate_Q_symmetry_pd": true,
+      "validate_M_rank": true,
+      "on_failed_certificate": "explicit_unsupported_status",
+      "use_exact_sine_extrema": false,
+      "use_strong_convexity_test": false,
+      "use_lipschitz_bound": true,
+      "use_inverse_lipschitz_step": true,
+      "use_armijo_guard": false
+    },
+    "value": 0.05462979989215312,
+    "label": "pruned_r1",
+    "snapshot": "pruned_r1"
+  },
+  "baseline_full": 0.08630918285118105,
+  "final_test": 0.07135938078484255,
+  "local_score": 4.857142857142857,
+  "local_decision": "Reject",
+  "claims": 37,
+  "roles": 46,
+  "protected_hashes": {
+    "eval.py": "574b5c08f525f221edf09eda4bced49337f578b751bec90249d64a823ce789dc",
+    "data.py": "8e40bf25ce1932621f6b5a8e7b93e39f1dd594708d84c143121462fc9cca07aa",
+    "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038"
+  },
+  "command": [
+    "/home/lmxxf/work/ai-theorys-study/wechat/assets/383/open-scientisttwo/open_scientisttwo/pipeline.py",
+    "--source",
+    "benchmarks/pinet_hcnn",
+    "--model",
+    "gpt-5.6-sol",
+    "--reasoning-effort",
+    "high",
+    "--K",
+    "4",
+    "--S",
+    "3",
+    "--ablation-plan-count",
+    "5",
+    "--eval-timeout",
+    "120",
+    "--role-timeout",
+    "900",
+    "--output",
+    "/var/tmp/ost-clean-iclr2026/pinet_hcnn"
+  ],
+  "seconds": 4968.233681814047
+}

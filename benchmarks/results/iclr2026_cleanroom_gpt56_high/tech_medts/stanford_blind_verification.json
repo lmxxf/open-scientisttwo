@@ -1,0 +1,58 @@
+{
+  "pdf": "/var/tmp/ost-clean-iclr2026/tech_medts/manuscript.pdf",
+  "seconds": 57.5,
+  "numerical_score": 5.0,
+  "raw_score": 4.95,
+  "fine_weighted_score": 5.76,
+  "positive_count": 2,
+  "neutral_count": 4,
+  "negative_count": 1,
+  "triple_scores": {
+    "Claims_Support": 0,
+    "Experimental_Soundness": -1,
+    "Writing_Clarity": 1,
+    "Prior_Work_Context": 0,
+    "Question_Importance": 1,
+    "Originality": 0,
+    "Value_to_Community": 0
+  },
+  "triple_reasons": {
+    "Claims_Support": "The elementary mathematical claims and reported point estimates support a restricted technical study. Broader generalization and endpoint-level causal attribution remain unestablished, but no central proof contradiction is demonstrated.",
+    "Experimental_Soundness": "Decisive component ablations are confounded by a different pooling reference. Missing protocol and baseline details further prevent verification of fairness; single seeded runs and cohort-level intervals do not resolve these issues.",
+    "Writing_Clarity": "The manuscript provides a clear formulation, explicit algorithm, readable tables, detailed hyperparameters, and candid limitations. Minor extraction artifacts do not substantially obstruct understanding.",
+    "Prior_Work_Context": "Relevant modern time-series and biosignal models are discussed, including covariance-based federated EEG work, but classical feature-based positioning and empirical differentiation are incomplete and one relevant citation is misindexed.",
+    "Question_Importance": "Subject-independent multichannel physiological classification addresses a relevant machine-learning generalization problem with substantial practical motivation.",
+    "Originality": "The pipeline cohesively integrates established signal statistics, supervised feature selection, and residual classification; its propositions mainly formalize standard properties.",
+    "Value_to_Community": "The explicit construction may be useful as a focused baseline, but undocumented dataset scale, uncertain comparison fairness, and limited attribution prevent convincing broad practical validation."
+  },
+  "fine_scores_10": {
+    "Claims_Support": 5.5,
+    "Experimental_Soundness": 3.5,
+    "Writing_Clarity": 8.0,
+    "Prior_Work_Context": 5.0,
+    "Question_Importance": 7.5,
+    "Originality": 4.5,
+    "Value_to_Community": 5.0
+  },
+  "sections": {
+    "summary": "The paper presents an explicit feature pipeline for subject-independent EEG and ECG classification: channel morphology and spectral summaries, covariance, signed lagged cross-moments, complex phase descriptors, training-only Fisher selection, and a small residual MLP. It reports strong results across five named cohorts. The mathematical properties are elementary and generally sound, but the empirical evidence is insufficiently documented for reproducibility, baseline fairness, and attribution to the final configuration.",
+    "strengths": "The method is specified unusually concretely, including feature dimensions, optimizer settings, initialization, and training-only preprocessing. The reported 1,307-dimensional representation is consistent with the feature inventory. The covariance PSD and phase-boundedness arguments are correct under the stated definitions. The paper clearly distinguishes clipped cross-moments from Pearson correlations and phase averages from coherence. It candidly acknowledges single-run uncertainty, endpoint-mismatched ablations, inactive graph machinery, and confidence intervals that cross zero against the strongest comparator.",
+    "weaknesses": "Dataset identities alone do not establish representative evaluation: subject and recording counts, class distributions, sampling rates, preprocessing, window construction, and auditable split procedures are absent. Baseline implementations, adaptations, tuning budgets, and training parity are unspecified. The decisive feature removals are performed around an attention-pooled reference rather than the final uniform-core model, preventing direct attribution. There are no repeated-seed intervals or meaningful hyperparameter sensitivity studies. Novelty is primarily an integration of established statistics and classifiers. Related work omits important classical covariance and phase-based biosignal methods, and the federated EEG discussion cites the wrong bibliography entry.",
+    "detailed_comments": "Mathematics: Proposition 1 follows from convexity of the PSD cone, and Proposition 2 follows directly from stabilized phasor magnitudes and the triangle inequality. Probability normalization is valid assuming finite computed logits. Proposition 4 establishes isolation of fitted statistics within the stated algorithm; it does not establish subject-disjoint dataset construction or protection against repeated validation-based model selection. Proposition 5 is consistent with removal of the constant template-degree block. These are useful implementation checks rather than substantial new learning-theoretic results.\n\nExperimental validity: Reporting separate validation and test results is useful, but the manuscript explicitly lacks enough split information to audit their independence. I cannot infer leakage merely from this omission. Conversely, perfect results on several cohorts cannot be interpreted without denominators and subject-level uncertainty. The fixed 12-channel, 96-sample inputs require an explanation of how heterogeneous EEG and ECG datasets were mapped into this common format. Training an independent model per cohort demonstrates within-cohort held-out performance, not cross-cohort transfer.\n\nAttribution: Covariance, lag, phase, and identity removals must be repeated around the uniform-core endpoint with matched seeds and feature-selection refitting. The zero-lag matrix also appears within the seven-lag block, and relationship summaries combine several descriptor families, so removal definitions must specify whether these alternate information paths remain. Shrinkage merits a control because multiplying upper-triangular covariance coordinates by a fixed positive constant is largely canceled by subsequent coordinate standardization; effects through relationship summaries should be isolated separately.\n\nStatistics and comparisons: The test improvement over iTransformer is 0.148281 with a reported half-width of 0.149936, giving an interval approximately [-0.001655, 0.298217]. This does not establish a statistically resolved advantage over the strongest supplied comparator. Five heterogeneous cohort-level observations do not replace subject-level or repeated-seed uncertainty. Strong conventional feature-based classifiers and covariance-based methods are particularly important comparators for this pipeline.\n\nLiterature and presentation: The supplied literature supports the relevance of covariance-based EEG classification and established feature-extraction approaches, but does not establish a novel phase-covariance mechanism here. The federated transfer-learning paragraph points to reference [9], which is a traffic-forecasting paper; the intended work is [15]. Several unrelated bibliography entries do not improve positioning. Despite extraction artifacts, the problem, algorithm, tables, and limitations are readable and well organized.",
+    "questions": "What are the exact dataset versions, subject/record counts, label definitions, and subject-level split procedures? How were all cohorts converted to 12 channels and 96 samples, and were sampling frequencies harmonized? Was the test split locked before repeated validation-driven development? What implementations and tuning budgets produced the comparator results? Do endpoint-matched, repeated-seed ablations retain the reported benefits of covariance, lag, phase, and identity? How sensitive are results to feature cap, lag choices, frequency partitions, shrinkage, and MLP capacity? How does the pipeline compare with covariance-based classifiers and standard classifiers using the same selected features?",
+    "assessment": "I lean toward rejection in its current form. The paper offers a transparent and potentially useful focused feature-engineering study, with strong reported point estimates and appropriately restrained discussion. However, confounded attribution experiments, missing evaluation details, and unestablished baseline parity prevent the empirical contribution from meeting a top-tier ICLR standard. The mathematical checks do not compensate for these gaps."
+  },
+  "calibration": {
+    "intercept": 3.95,
+    "weights": {
+      "Claims_Support": 0.725,
+      "Experimental_Soundness": 0.825,
+      "Writing_Clarity": 0.55,
+      "Prior_Work_Context": 1.0,
+      "Question_Importance": 1.275,
+      "Originality": 0.35,
+      "Value_to_Community": 0.275
+    },
+    "note": "Exact 7D linear regression fitted across all 10 official paperreview.ai ICLR reports (0.0 rounding error at 1 decimal place)"
+  }
+}

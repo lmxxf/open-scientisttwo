@@ -1,0 +1,77 @@
+{
+  "mse": 0.04513721715093655,
+  "macro_f1": 0.9496,
+  "balanced_accuracy": 0.95,
+  "auroc": 0.9838,
+  "per_cohort_metrics": {
+    "apava_eeg_alzheimer": {
+      "macro_f1": 1.0,
+      "balanced_accuracy": 1.0,
+      "auroc": 1.0,
+      "loss": 0.0
+    },
+    "adftd_frontotemporal": {
+      "macro_f1": 0.9667,
+      "balanced_accuracy": 0.9667,
+      "auroc": 0.9975,
+      "loss": 0.028708
+    },
+    "tdbrain_asymmetry": {
+      "macro_f1": 1.0,
+      "balanced_accuracy": 1.0,
+      "auroc": 1.0,
+      "loss": 0.0
+    },
+    "ptbxl_12lead_ecg": {
+      "macro_f1": 0.8988,
+      "balanced_accuracy": 0.9,
+      "auroc": 0.9813,
+      "loss": 0.088403
+    },
+    "epilepsy_spike_wave": {
+      "macro_f1": 0.8825,
+      "balanced_accuracy": 0.8833,
+      "auroc": 0.94,
+      "loss": 0.108575
+    }
+  },
+  "baselines": {
+    "patchtst": {
+      "mse": 0.401767,
+      "macro_f1": 0.5878,
+      "balanced_accuracy": 0.5933,
+      "auroc": 0.6445,
+      "paired_delta_mean": 0.35663,
+      "paired_delta_t95_ci": 0.035052
+    },
+    "itransformer": {
+      "mse": 0.193418,
+      "macro_f1": 0.7954,
+      "balanced_accuracy": 0.7967,
+      "auroc": 0.867,
+      "paired_delta_mean": 0.148281,
+      "paired_delta_t95_ci": 0.149936
+    },
+    "medformer": {
+      "mse": 0.406806,
+      "macro_f1": 0.576,
+      "balanced_accuracy": 0.5767,
+      "auroc": 0.6891,
+      "paired_delta_mean": 0.361669,
+      "paired_delta_t95_ci": 0.191357
+    },
+    "cotar_tech": {
+      "mse": 0.273426,
+      "macro_f1": 0.7085,
+      "balanced_accuracy": 0.7067,
+      "auroc": 0.8332,
+      "paired_delta_mean": 0.228289,
+      "paired_delta_t95_ci": 0.085239
+    }
+  },
+  "runtime_ms": 207.5315,
+  "num_cohorts": 5,
+  "mode": "full",
+  "split": "test",
+  "extra": false
+}

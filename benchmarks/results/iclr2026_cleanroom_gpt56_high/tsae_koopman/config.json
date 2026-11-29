@@ -1,0 +1,32 @@
+{
+  "method": "bias_centered_robust_monotone_tsae",
+  "reconstruction_loss": "pseudo_huber",
+  "huber_delta": "mad_calibrated",
+  "decoder_bias": "trainable_robust_location",
+  "decoder_bias_initialization": "coordinatewise_median",
+  "center_inputs": false,
+  "latent_codes": "nonnegative_l1",
+  "temporal_penalty": "baseline_quadratic",
+  "code_solver": "monotone_fista_with_backtracking",
+  "initial_step": "spectral_bound",
+  "relative_objective_tolerance": 1e-06,
+  "kkt_tolerance": 1e-05,
+  "max_iterations": 300,
+  "decoder_bias_update": "bracketed_newton_pseudo_huber_location",
+  "bias_update_tolerance": 1e-07,
+  "dictionary_update": "line_searched_projected_block_coordinate",
+  "train_eval_encoding_tolerance": "identical",
+  "acceptance_rule": "full_objective_monotone",
+  "required_ablation": [
+    "robust_solver_without_bias",
+    "bias_centered_baseline_solver",
+    "combined_method"
+  ],
+  "use_decoder_bias": true,
+  "use_robust_loss": false,
+  "use_mad_calibration": false,
+  "use_fista": false,
+  "use_backtracking": true,
+  "use_monotone_acceptance": true,
+  "use_median_bias_initialization": false
+}

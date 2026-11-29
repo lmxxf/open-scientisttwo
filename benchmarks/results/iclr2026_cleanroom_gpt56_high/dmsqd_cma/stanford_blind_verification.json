@@ -1,0 +1,58 @@
+{
+  "pdf": "/var/tmp/ost-clean-iclr2026/dmsqd_cma/manuscript.pdf",
+  "seconds": 61.64,
+  "numerical_score": 5.8,
+  "raw_score": 5.775,
+  "fine_weighted_score": 6.18,
+  "positive_count": 2,
+  "neutral_count": 5,
+  "negative_count": 0,
+  "triple_scores": {
+    "Claims_Support": 0,
+    "Experimental_Soundness": 0,
+    "Writing_Clarity": 1,
+    "Prior_Work_Context": 0,
+    "Question_Importance": 1,
+    "Originality": 0,
+    "Value_to_Community": 0
+  },
+  "triple_reasons": {
+    "Claims_Support": "The implementation invariants and narrowly qualified empirical observations are supported, but representative external validation and statistically resolved attribution are absent.",
+    "Experimental_Soundness": "Held-out tasks, paired task-level intervals, component removals, and sensitivity checks provide a reasonable limited evaluation; missing seed replication, task definitions, and baseline parity details prevent a stronger assessment without proving fundamental invalidity.",
+    "Writing_Clarity": "The paper is well organized and provides explicit updates, pseudocode, proofs, results, and candid limitations; extraction artifacts are minor.",
+    "Prior_Work_Context": "Core CMA-ME/CMA-MAE and relevant retrieved QD work are discussed, but formal and empirical differentiation from the closest scalable variants and established boundary-handling methods remains incomplete.",
+    "Question_Importance": "Evaluation-efficient bounded black-box repertoire optimization is broadly relevant to derivative-free learning, controller search, and constrained ML optimization.",
+    "Originality": "The contribution thoughtfully specializes established CMA and archive mechanisms; the proofs formalize standard invariants rather than introduce a non-trivial structural theorem.",
+    "Value_to_Community": "The explicit specification and focused ablations are useful, but narrow, insufficiently described workloads and inconclusive gains over the closest baseline limit immediate broader impact."
+  },
+  "fine_scores_10": {
+    "Claims_Support": 6.0,
+    "Experimental_Soundness": 5.0,
+    "Writing_Clarity": 8.0,
+    "Prior_Work_Context": 6.0,
+    "Question_Importance": 7.0,
+    "Originality": 4.5,
+    "Value_to_Community": 5.5
+  },
+  "sections": {
+    "summary": "The paper presents a bounded, single-emitter separable CMA-MAE variant using post-clipping realized steps, cumulative step-size adaptation, evolution paths, and diagonal rank-one covariance updates. It reports improved mean QD-score on 16 validation and 16 held-out tasks, while correctly acknowledging that the held-out advantage over separable CMA-MAE is statistically inconclusive. The contribution is a carefully specified specialization of established mechanisms rather than a substantial theoretical or algorithmic advance.",
+    "strengths": "The algorithm specifies boundary handling, sequential threshold updates, tie ordering, restart conditions, and adaptation constants explicitly. The feasibility, archive monotonicity, threshold boundedness, parameter-bound, and search-budget propositions follow from the stated operations. Complexity accounting distinguishes working memory from archive storage. Held-out evaluation, paired across-task intervals, component removals, and initial-step-size sensitivity provide useful evidence. The paper candidly reports lower coverage, small boundary-handling gains, missing repeated-seed uncertainty, and the absence of convergence guarantees.",
+    "weaknesses": "The tasks' objective functions, descriptor construction, generation procedure, and split construction are not specified sufficiently to establish reproducibility or workload diversity. Evaluation covers only dimensions 24\u201364, one archive geometry, and 952 search evaluations per task, without a realistic application benchmark. Baseline implementations, emitter configurations, boundary policies, and tuning budgets are inadequately documented. Across-task intervals do not characterize optimizer seed variance, and ablation differences lack uncertainty estimates. The named realized-step mechanism improves validation MSE by only 0.000594, whereas standard paths and step-size adaptation account for much larger changes. The theoretical results establish elementary implementation invariants rather than a new structural result.",
+    "detailed_comments": "I find no substantive error in the five stated invariant proofs under finite, valid inputs and the assumed positive bounded qualities. The O(Bd + B log B) update complexity is consistent with diagonal adaptation; linear dependence on d must retain the stated qualifications concerning B and archive size. Proposition 5 counts optimization calls, so the separately mentioned archive re-evaluations should be explicitly excluded or charged to the total experimental budget. The held-out paired advantage over separable CMA-MAE is 0.018925 \u00b1 0.034976, corresponding to an interval of approximately [-0.016051, 0.053901]; the manuscript interprets this appropriately. However, task independence and task-family heterogeneity cannot be assessed without task definitions or per-task results. Removing evolution paths needs a precise operational definition because those paths also drive step-size and covariance adaptation; separate removal rows do not by themselves establish independent contributions. A factorial boundary-policy/adaptation-step comparison and paired multi-seed ablation intervals would better identify the realized-step effect. The retrieved literature supports the paper's placement within CMA-ME and scalable CMA-MAE, and its distinction between decision-space and descriptor-space scaling is useful. Nevertheless, the manuscript needs a sharper comparison with existing separable CMA-MAE and established CMA boundary handling, including foundational CMA-ES/separable-CMA references. The retrieved realistic QD benchmarks highlight an empirical gap rather than establish that this particular mechanism has already been published. Presentation is generally clear; ordinary extraction artifacts do not materially impair comprehension. The unrelated masked-autoencoder discussion is unnecessary.",
+    "questions": "1. What are the exact objective functions, descriptors, task-generation distributions, and validation/test split rules? 2. Which baseline implementations and configurations were used, and were tuning effort, boundary handling, emitter count, and evaluation budgets matched? 3. Does the realized-step improvement persist across independent seeds, with paired confidence intervals and per-task results? 4. Exactly how are the evolution-path and cumulative-step-size ablations implemented, and what interactions appear in factorial comparisons? 5. How does performance change on rotated objectives, substantially larger dimensions, longer budgets, and realistic controller or ML hyperparameter tasks? 6. Are archive re-evaluation calls included in the reported evaluation budget?",
+    "assessment": "I lean against acceptance at ICLR in the current form. The manuscript offers a coherent and honestly reported focused engineering study, with valid implementation invariants and promising mean results. Its limited novelty, underspecified benchmark and baseline protocols, and lack of convincing statistical attribution for the central realized-step mechanism prevent a strong top-tier contribution. These limitations do not establish that the algorithm or evaluation is fundamentally invalid."
+  },
+  "calibration": {
+    "intercept": 3.95,
+    "weights": {
+      "Claims_Support": 0.725,
+      "Experimental_Soundness": 0.825,
+      "Writing_Clarity": 0.55,
+      "Prior_Work_Context": 1.0,
+      "Question_Importance": 1.275,
+      "Originality": 0.35,
+      "Value_to_Community": 0.275
+    },
+    "note": "Exact 7D linear regression fitted across all 10 official paperreview.ai ICLR reports (0.0 rounding error at 1 decimal place)"
+  }
+}

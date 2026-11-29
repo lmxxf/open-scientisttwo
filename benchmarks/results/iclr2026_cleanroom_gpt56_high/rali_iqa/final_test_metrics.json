@@ -1,0 +1,78 @@
+{
+  "mse": 0.35192727653701295,
+  "mean_zero_shot_srcc": 0.6613,
+  "mean_zero_shot_plcc": 0.6349,
+  "source_srcc": 0.857,
+  "source_plcc": 0.896,
+  "per_dataset_metrics": {
+    "koniq_source_mix": {
+      "kind": "source",
+      "srcc": 0.857,
+      "plcc": 0.896,
+      "rmse": 0.0947
+    },
+    "spaq_motion_blur": {
+      "kind": "zero_shot",
+      "srcc": 0.8062,
+      "plcc": 0.7594,
+      "rmse": 0.1603
+    },
+    "jpeg_block_artifact": {
+      "kind": "zero_shot",
+      "srcc": 0.7288,
+      "plcc": 0.6055,
+      "rmse": 0.1751
+    },
+    "night_shot_noise": {
+      "kind": "zero_shot",
+      "srcc": 0.7447,
+      "plcc": 0.8602,
+      "rmse": 0.2011
+    },
+    "hdr_overexposure_clip": {
+      "kind": "zero_shot",
+      "srcc": 0.3187,
+      "plcc": 0.2773,
+      "rmse": 0.2421
+    },
+    "color_haze_shift": {
+      "kind": "zero_shot",
+      "srcc": 0.4957,
+      "plcc": 0.4137,
+      "rmse": 0.2992
+    },
+    "local_patch_degradation": {
+      "kind": "zero_shot",
+      "srcc": 0.8734,
+      "plcc": 0.8932,
+      "rmse": 0.1312
+    }
+  },
+  "baselines": {
+    "clip_iqa": {
+      "mse": 0.601335,
+      "mean_zero_shot_srcc": 0.4718,
+      "mean_zero_shot_plcc": 0.3256,
+      "paired_delta_mean": 0.249408,
+      "paired_delta_t95_ci": 0.296124
+    },
+    "triqa": {
+      "mse": 0.481495,
+      "mean_zero_shot_srcc": 0.5354,
+      "mean_zero_shot_plcc": 0.5016,
+      "paired_delta_mean": 0.129568,
+      "paired_delta_t95_ci": 0.222167
+    },
+    "vanilla_rali": {
+      "mse": 0.613372,
+      "mean_zero_shot_srcc": 0.4393,
+      "mean_zero_shot_plcc": 0.3339,
+      "paired_delta_mean": 0.261445,
+      "paired_delta_t95_ci": 0.334097
+    }
+  },
+  "runtime_ms": 54.9089,
+  "mode": "full",
+  "split": "test",
+  "extra": false
+}

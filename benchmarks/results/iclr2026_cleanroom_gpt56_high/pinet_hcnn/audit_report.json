@@ -1,0 +1,143 @@
+{
+  "I1": {
+    "pass_": true,
+    "claims": 37
+  },
+  "I2": {
+    "pass_": true,
+    "hashes": {
+      "eval.py": "574b5c08f525f221edf09eda4bced49337f578b751bec90249d64a823ce789dc",
+      "data.py": "8e40bf25ce1932621f6b5a8e7b93e39f1dd594708d84c143121462fc9cca07aa",
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038"
+    }
+  },
+  "I3": {
+    "pass_": true,
+    "references": [
+      {
+        "doi": "10.48550/arXiv.2508.10480",
+        "title": "Pinet: Optimizing hard-constrained neural networks with orthogonal projection layers",
+        "url": "https://arxiv.org/abs/2508.10480",
+        "authors": "Panagiotis D. Grontas, Antonio Terpin, Efe C. Balta, Raffaello D'Andrea et al.",
+        "year": "2025",
+        "abstract": "We introduce an output layer for neural networks that ensures satisfaction of convex constraints. Our approach, $Π$net, leverages operator splitting for rapid and reliable projections in the forward pass, and the implicit function theorem for backpropagation. We deploy $Π$net as a feasible-by-design optimization proxy for parametric constrained optimization problems and obtain modest-accuracy solutions faster than traditional solvers when solving a single problem, and significantly faster for a batch of problems. We surpass state-of-the-art learning approaches by orders of magnitude in terms of training time, solution quality, and robustness to hyperparameter tuning, while maintaining similar inference times. Finally, we tackle multi-vehicle motion planning with non-convex trajectory preferences and provide $Π$net as a GPU-ready package implemented in JAX."
+      },
+      {
+        "doi": "10.48550/arXiv.2104.12225",
+        "title": "DC3: A learning method for optimization with hard constraints",
+        "url": "https://arxiv.org/abs/2104.12225",
+        "authors": "Priya L. Donti, David Rolnick, J. Zico Kolter",
+        "year": "2021",
+        "abstract": "Large optimization problems with hard constraints arise in many settings, yet classical solvers are often prohibitively slow, motivating the use of deep networks as cheap \"approximate solvers.\" Unfortunately, naive deep learning approaches typically cannot enforce the hard constraints of such problems, leading to infeasible solutions. In this work, we present Deep Constraint Completion and Correction (DC3), an algorithm to address this challenge. Specifically, this method enforces feasibility via a differentiable procedure, which implicitly completes partial solutions to satisfy equality constraints and unrolls gradient-based corrections to satisfy inequality constraints. We demonstrate the effectiveness of DC3 in both synthetic optimization tasks and the real-world setting of AC optimal power flow, where hard constraints encode the physics of the electrical grid. In both cases, DC3 achi"
+      },
+      {
+        "doi": "10.48550/arXiv.1910.12430",
+        "title": "Differentiable Convex Optimization Layers",
+        "url": "https://arxiv.org/abs/1910.12430",
+        "authors": "Akshay Agrawal, Brandon Amos, Shane Barratt, Stephen Boyd et al.",
+        "year": "2019",
+        "abstract": "Recent work has shown how to embed differentiable optimization problems (that is, problems whose solutions can be backpropagated through) as layers within deep learning architectures. This method provides a useful inductive bias for certain problems, but existing software for differentiable optimization layers is rigid and difficult to apply to new settings. In this paper, we propose an approach to differentiating through disciplined convex programs, a subclass of convex optimization problems used by domain-specific languages (DSLs) for convex optimization. We introduce disciplined parametrized programming, a subset of disciplined convex programming, and we show that every disciplined parametrized program can be represented as the composition of an affine map from parameters to problem data, a solver, and an affine map from the solver's solution to a solution of the original problem (a n"
+      },
+      {
+        "doi": "10.48550/arXiv.1810.13400",
+        "title": "Differentiable MPC for End-to-end Planning and Control",
+        "url": "https://arxiv.org/abs/1810.13400",
+        "authors": "Brandon Amos, Ivan Dario Jimenez Rodriguez, Jacob Sacks, Byron Boots et al.",
+        "year": "2018",
+        "abstract": "We present foundations for using Model Predictive Control (MPC) as a differentiable policy class for reinforcement learning in continuous state and action spaces. This provides one way of leveraging and combining the advantages of model-free and model-based approaches. Specifically, we differentiate through MPC by using the KKT conditions of the convex approximation at a fixed point of the controller. Using this strategy, we are able to learn the cost and dynamics of a controller via end-to-end learning. Our experiments focus on imitation learning in the pendulum and cartpole domains, where we learn the cost and dynamics terms of an MPC policy class. We show that our MPC policies are significantly more data-efficient than a generic neural network and that our method is superior to traditional system identification in a setting where the expert is unrealizable."
+      },
+      {
+        "doi": "10.48550/arXiv.1711.08013",
+        "title": "OSQP: An Operator Splitting Solver for Quadratic Programs",
+        "url": "https://arxiv.org/abs/1711.08013",
+        "authors": "Bartolomeo Stellato, Goran Banjac, Paul Goulart, Alberto Bemporad et al.",
+        "year": "2017",
+        "abstract": "We present a general-purpose solver for convex quadratic programs based on the alternating direction method of multipliers, employing a novel operator splitting technique that requires the solution of a quasi-definite linear system with the same coefficient matrix at almost every iteration. Our algorithm is very robust, placing no requirements on the problem data such as positive definiteness of the objective function or linear independence of the constraint functions. It can be configured to be division-free once an initial matrix factorization is carried out, making it suitable for real-time applications in embedded systems. In addition, our technique is the first operator splitting method for quadratic programs able to reliably detect primal and dual infeasible problems from the algorithm iterates. The method also supports factorization caching and warm starting, making it particularl"
+      },
+      {
+        "doi": "10.48550/arXiv.1703.00443",
+        "title": "OptNet: Differentiable Optimization as a Layer in Neural Networks",
+        "url": "https://arxiv.org/abs/1703.00443",
+        "authors": "Brandon Amos, J. Zico Kolter",
+        "year": "2017",
+        "abstract": "This paper presents OptNet, a network architecture that integrates optimization problems (here, specifically in the form of quadratic programs) as individual layers in larger end-to-end trainable deep networks. These layers encode constraints and complex dependencies between the hidden states that traditional convolutional and fully-connected layers often cannot capture. We explore the foundations for such an architecture: we show how techniques from sensitivity analysis, bilevel optimization, and implicit differentiation can be used to exactly differentiate through these layers and with respect to layer parameters; we develop a highly efficient solver for these layers that exploits fast GPU-based batch solves within a primal-dual interior point method, and which provides backpropagation gradients with virtually no additional cost on top of the solve; and we highlight the application of "
+      },
+      {
+        "doi": "10.48550/arXiv.2501.02752",
+        "title": "Douglas--Rachford algorithm for nonmonotone multioperator inclusion problems",
+        "url": "https://arxiv.org/abs/2501.02752",
+        "authors": "Jan Harold Alcantara, Akiko Takeda",
+        "year": "2025",
+        "abstract": "The Douglas--Rachford algorithm is a classic splitting method for finding a zero of the sum of two maximal monotone operators. It has also been applied to settings that involve one weakly and one strongly monotone operator. In this work, we extend the Douglas--Rachford algorithm to address multioperator inclusion problems involving $m$ ($m\\geq 2$) weakly and strongly monotone operators, reformulated as a two-operator inclusion in a product space. By selecting appropriate parameters, we establish the convergence of the algorithm to a fixed point, from which solutions can be extracted. Furthermore, we illustrate its applicability to sum-of-$m$-functions minimization problems characterized by weakly convex and strongly convex functions. For general nonconvex problems in finite-dimensional spaces, comprising Lipschitz continuously differentiable functions and a proper closed function, we provide global subsequential convergence guarantees."
+      },
+      {
+        "doi": "10.48550/arXiv.2608.14470",
+        "title": "Residual-Controlled Douglas--Rachford Splitting for Differentiable Solver Layers",
+        "url": "https://arxiv.org/abs/2608.14470",
+        "authors": "Kang Liu, Jianchen Hu",
+        "year": "2026",
+        "abstract": "Differentiable solver layers embed constrained optimization into end-to-end learning systems, but fixed-depth unrolling must trade off solution quality, feasibility, and computational budget. We propose Residual-Controlled Douglas--Rachford Splitting (RCDRS), a differentiable solver layer for conic linear programs. RCDRS treats an unrolled solver as a feedback-controlled dynamical system, where a causal controller adapts the relaxation and objective-drive parameters while preserving the projection-splitting structure of Douglas--Rachford splitting. Theoretically, we show that each fixed admissible block remains an averaged relaxed DRS operator and admits finite-step fixed-point residual bounds. We further analyze safeguarded time-varying rollouts as summable perturbations of a limiting averaged operator, and recover terminal primal-dual diagnostics from the final splitting state. Experiments on mixed-cone benchmarks and engineering applications show that RCDRS improves solution quality, feasibility and downstream decision performance. The code is available at https://anonymous.4open.science/r/RC-DRS-180C/."
+      },
+      {
+        "doi": "10.48550/arXiv.1910.05544",
+        "title": "A parameterized Douglas-Rachford Splitting algorithm for nonconvex optimization",
+        "url": "https://arxiv.org/abs/1910.05544",
+        "authors": "Fengmiao Bian, Xiaoqun Zhang",
+        "year": "2019",
+        "abstract": "In this paper, we study a parameterized Douglas-Rachford splitting method for a class of nonconvex optimization problem. A new merit function is constructed to establish the convergence of the whole sequence generated by the parameterized Douglas-Rachford splitting method. We then apply the parameterized Douglas-Rachford splitting method to three important classes of nonconvex optimization problems arising in data science: sparsity constrained least squares problem, feasibility problem and low rank matrix completion. Numerical results validate the effectiveness of the parameterized Douglas-Rachford splitting method compared with some other classical methods."
+      },
+      {
+        "doi": "10.48550/arXiv.2511.19637",
+        "title": "Extending Douglas-Rachford Splitting for Convex Optimization",
+        "url": "https://arxiv.org/abs/2511.19637",
+        "authors": "Max Nilsson, Anton Åkerman, Pontus Giselsson",
+        "year": "2025",
+        "abstract": "The Douglas-Rachford splitting method is a classical and widely used algorithm for solving monotone inclusions involving the sum of two maximally monotone operators. It was recently shown to be the unique frugal, no-lifting resolvent-splitting method that is unconditionally convergent in the general two-operator setting. In this work, we show that this uniqueness does not hold in the convex optimization case: when the operators are subdifferentials of proper, closed, convex functions, a strictly larger class of frugal, no-lifting resolvent-splitting methods is unconditionally convergent. We provide a complete characterization of all such methods in the convex optimization setting and prove that this characterization is sharp: unconditional convergence holds exactly on the identified parameter regions. These results immediately yield new families of convergent ADMM-type and Chambolle-Pock-type methods obtained through their Douglas-Rachford reformulations."
+      },
+      {
+        "doi": "10.48550/arXiv.1809.00761",
+        "title": "Adaptive Douglas-Rachford splitting algorithm for the sum of two operators",
+        "url": "https://arxiv.org/abs/1809.00761",
+        "authors": "Minh N. Dao, Hung M. Phan",
+        "year": "2018",
+        "abstract": "The Douglas-Rachford algorithm is a classical and powerful splitting method for minimizing the sum of two convex functions and, more generally, finding a zero of the sum of two maximally monotone operators. Although this algorithm is well understood when the involved operators are monotone or strongly monotone, the convergence theory for weakly monotone settings is far from being complete. In this paper, we propose an adaptive Douglas-Rachford splitting algorithm for the sum of two operators, one of which is strongly monotone while the other one is weakly monotone. With appropriately chosen parameters, the algorithm converges globally to a fixed point from which we derive a solution of the problem. When one operator is Lipschitz continuous, we prove global linear convergence, which sharpens recent known results."
+      },
+      {
+        "doi": "10.48550/arXiv.1609.04846",
+        "title": "A Tutorial about Random Neural Networks in Supervised Learning",
+        "url": "https://arxiv.org/abs/1609.04846",
+        "authors": "Sebastián Basterrech, Gerardo Rubino",
+        "year": "2016",
+        "abstract": "Random Neural Networks (RNNs) are a class of Neural Networks (NNs) that can also be seen as a specific type of queuing network. They have been successfully used in several domains during the last 25 years, as queuing networks to analyze the performance of resource sharing in many engineering areas, as learning tools and in combinatorial optimization, where they are seen as neural systems, and also as models of neurological aspects of living beings. In this article we focus on their learning capabilities, and more specifically, we present a practical guide for using the RNN to solve supervised learning problems. We give a general description of these models using almost indistinctly the terminology of Queuing Theory and the neural one. We present the standard learning procedures used by RNNs, adapted from similar well-established improvements in the standard NN field. We describe in particular a set of learning algorithms covering techniques based on the use of first order and, then, of second order derivatives. We also discuss some issues related to these objects and present new perspectives about their use in supervised learning problems. The tutorial describes their most relevant applications, and also provides a large bibliography."
+      },
+      {
+        "doi": "10.48550/arXiv.2507.05322",
+        "title": "Dataless Neural Networks for Resource-Constrained Project Scheduling",
+        "url": "https://arxiv.org/abs/2507.05322",
+        "authors": "Marc Bara",
+        "year": "2025",
+        "abstract": "Dataless neural networks represent a paradigm shift in applying neural architectures to combinatorial optimization problems, eliminating the need for training datasets by encoding problem instances directly into network parameters. Despite the pioneering work of Alkhouri et al. (2022) demonstrating the viability of dataless approaches for the Maximum Independent Set problem, our comprehensive literature review reveals that no published work has extended these methods to the Resource-Constrained Project Scheduling Problem (RCPSP). This paper addresses this gap by presenting the first dataless neural network approach for RCPSP, providing a complete mathematical framework that transforms discrete scheduling constraints into differentiable objectives suitable for gradient-based optimization. Our approach leverages smooth relaxations and automatic differentiation to unlock GPU parallelization for project scheduling, traditionally a domain of sequential algorithms. We detail the mathematical formulation for both precedence and renewable resource constraints, including a memory-efficient dense time-grid representation. Implementation and comprehensive experiments on PSPLIB benchmark instances (J30, J60, and J120) are currently underway, with empirical results to be reported in an updated version of this paper."
+      },
+      {
+        "doi": "10.48550/arXiv.2502.01654",
+        "title": "Predicting concentration levels of air pollutants by transfer learning and recurrent neural network",
+        "url": "https://arxiv.org/abs/2502.01654",
+        "authors": "Iat Hang Fong, Tengyue Li, Simon Fong, Raymond K. Wong et al.",
+        "year": "2025",
+        "abstract": "Air pollution (AP) poses a great threat to human health, and people are paying more attention than ever to its prediction. Accurate prediction of AP helps people to plan for their outdoor activities and aids protecting human health. In this paper, long-short term memory (LSTM) recurrent neural networks (RNNs) have been used to predict the future concentration of air pollutants (APS) in Macau. Additionally, meteorological data and data on the concentration of APS have been utilized. Moreover, in Macau, some air quality monitoring stations (AQMSs) have less observed data in quantity, and, at the same time, some AQMSs recorded less observed data of certain types of APS. Therefore, the transfer learning and pre-trained neural networks have been employed to assist AQMSs with less observed data to build a neural network with high prediction accuracy. The experimental sample covers a period longer than 12-year and includes daily measurements from several APS as well as other more classical meteorological values. Records from five stations, four out of them are AQMSs and the remaining one is an automatic weather station, have been prepared from the aforesaid period and eventually underwent to computational intelligence techniques to build and extract a prediction knowledge-based system. As shown by experimentation, LSTM RNNs initialized with transfer learning methods have higher prediction accuracy; it incurred shorter training time than randomly initialized recurrent neural networks."
+      },
+      {
+        "doi": "10.48550/arXiv.1506.08473",
+        "title": "Beating the Perils of Non-Convexity: Guaranteed Training of Neural Networks using Tensor Methods",
+        "url": "https://arxiv.org/abs/1506.08473",
+        "authors": "Majid Janzamin, Hanie Sedghi, Anima Anandkumar",
+        "year": "2015",
+        "abstract": "Training neural networks is a challenging non-convex optimization problem, and backpropagation or gradient descent can get stuck in spurious local optima. We propose a novel algorithm based on tensor decomposition for guaranteed training of two-layer neural networks. We provide risk bounds for our proposed method, with a polynomial sample complexity in the relevant parameters, such as input dimension and number of neurons. While learning arbitrary target functions is NP-hard, we provide transparent conditions on the function and the input for learnability. Our training method is based on tensor decomposition, which provably converges to the global optimum, under a set of mild non-degeneracy conditions. It consists of simple embarrassingly parallel linear and multi-linear operations, and is competitive with standard stochastic gradient descent (SGD), in terms of computational complexity. Thus, we propose a computationally efficient method with guaranteed risk bounds for training neural networks with one hidden layer."
+      }
+    ]
+  },
+  "I4": {
+    "aligned": true,
+    "evidence": "Under config.json, model.py disables exact sine-extrema computation, the strong-convexity certificate, and Armijo backtracking; enables the eigenvalue Lipschitz bound and reciprocal step; and defaults to step_scale=1, lipschitz_floor=1e-12, max_step=1e6, and 40 iterations. manuscript.md accurately reflects these executed branches, the lifted A=[[M,0],[I,-I]] projection and identity-based cache, clipping of the auxiliary block, gradient Qy+q+alpha*cos(y), zero initialization, final projected-y return, and the fact that only shapes/finiteness/bound ordering are validated while Q symmetry/positive-definiteness, M rank, and unsupported-certificate status are not implemented. Its feasibility qualifications, curvature statements under explicit symmetry/convexity assumptions, and finite-depth limitations are consistent with the code."
+  }
+}

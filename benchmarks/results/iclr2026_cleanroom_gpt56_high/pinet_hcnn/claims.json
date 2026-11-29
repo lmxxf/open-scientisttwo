@@ -1,0 +1,594 @@
+[
+  {
+    "label": "baseline_source",
+    "snapshot": "snapshots/baseline_source",
+    "model_sha256": "56f445e410c2deca96bc214197a04a771fcef418503575eec7c8b525fba85609",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "79abb2a0f4d55540e27e5047d663037b8ad7c01c6335d412a5bd9384e5ecaf9d",
+      "model.py": "56f445e410c2deca96bc214197a04a771fcef418503575eec7c8b525fba85609"
+    },
+    "metric": "mse",
+    "value": 0.08625867533621068,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "baseline_subset",
+    "snapshot": "snapshots/baseline_subset",
+    "model_sha256": "56f445e410c2deca96bc214197a04a771fcef418503575eec7c8b525fba85609",
+    "mode": "subset",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "79abb2a0f4d55540e27e5047d663037b8ad7c01c6335d412a5bd9384e5ecaf9d",
+      "model.py": "56f445e410c2deca96bc214197a04a771fcef418503575eec7c8b525fba85609"
+    },
+    "metric": "mse",
+    "value": 0.1438229413987256,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "baseline_full",
+    "snapshot": "snapshots/baseline_full",
+    "model_sha256": "56f445e410c2deca96bc214197a04a771fcef418503575eec7c8b525fba85609",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "79abb2a0f4d55540e27e5047d663037b8ad7c01c6335d412a5bd9384e5ecaf9d",
+      "model.py": "56f445e410c2deca96bc214197a04a771fcef418503575eec7c8b525fba85609"
+    },
+    "metric": "mse",
+    "value": 0.08630918285118105,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "initial_subset",
+    "snapshot": "snapshots/initial_subset",
+    "model_sha256": "2f1b949259b57f4a9560316a5032063e79b7c56524ab1cc97d37422e5a348b8b",
+    "mode": "subset",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "71187ba3ebcd13be89fd3bb05540b6be8602b122445b5c7cb58ab6de7b200d42",
+      "model.py": "2f1b949259b57f4a9560316a5032063e79b7c56524ab1cc97d37422e5a348b8b"
+    },
+    "metric": "mse",
+    "value": 0.14729615230263135,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "seed0_subset",
+    "snapshot": "snapshots/seed0_subset",
+    "model_sha256": "5eefcd210371857dd16e3985a82f0b59fde9a93dd8abdc604bba5a91ccb0c585",
+    "mode": "subset",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "7a1a0f9637f8498ffdc6d4c9e62d2c0935c0a464450c185de058bc8649d5d4fe",
+      "model.py": "5eefcd210371857dd16e3985a82f0b59fde9a93dd8abdc604bba5a91ccb0c585"
+    },
+    "metric": "mse",
+    "value": 0.20250946474185127,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "evolved0_subset",
+    "snapshot": "snapshots/evolved0_subset",
+    "model_sha256": "5adc473aa1eadbb686fe6a474974e1f92ac90a009a662ae75a0794b014b38cae",
+    "mode": "subset",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "7a1a0f9637f8498ffdc6d4c9e62d2c0935c0a464450c185de058bc8649d5d4fe",
+      "model.py": "5adc473aa1eadbb686fe6a474974e1f92ac90a009a662ae75a0794b014b38cae"
+    },
+    "metric": "mse",
+    "value": 0.044880500562006716,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "evolved0_full",
+    "snapshot": "snapshots/evolved0_full",
+    "model_sha256": "5adc473aa1eadbb686fe6a474974e1f92ac90a009a662ae75a0794b014b38cae",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "7a1a0f9637f8498ffdc6d4c9e62d2c0935c0a464450c185de058bc8649d5d4fe",
+      "model.py": "5adc473aa1eadbb686fe6a474974e1f92ac90a009a662ae75a0794b014b38cae"
+    },
+    "metric": "mse",
+    "value": 0.11683408024113953,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "seed1_subset",
+    "snapshot": "snapshots/seed1_subset",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "subset",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "ee852547663a47f155b972a00c7353d20f6805b7a29488c58a2df103f21169b3",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.017741003630214566,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "seed1_full",
+    "snapshot": "snapshots/seed1_full",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "ee852547663a47f155b972a00c7353d20f6805b7a29488c58a2df103f21169b3",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.07097430159888365,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "evolved1_subset",
+    "snapshot": "snapshots/evolved1_subset",
+    "model_sha256": "1efd974d8f22ed67fdbaa6633f8064359cff8d076492ab1a10a973c6cde3fc7c",
+    "mode": "subset",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "e1efd7561b0c44c6566515f653e7351f44837ac5a6783ee0b858ebe94add948a",
+      "model.py": "1efd974d8f22ed67fdbaa6633f8064359cff8d076492ab1a10a973c6cde3fc7c"
+    },
+    "metric": "mse",
+    "value": 0.2198102374679323,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "seed2_subset",
+    "snapshot": "snapshots/seed2_subset",
+    "model_sha256": "ee309f4a451e6c5685d12b571052a4dd5f3a91caae21de096ed3254c4d80d94a",
+    "mode": "subset",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "77bc14bf095133342fcfc783fc59b17dc14a9df0c4e7bcf539027e7f11356420",
+      "model.py": "ee309f4a451e6c5685d12b571052a4dd5f3a91caae21de096ed3254c4d80d94a"
+    },
+    "metric": "mse",
+    "value": 0.05022701225261284,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "seed2_full",
+    "snapshot": "snapshots/seed2_full",
+    "model_sha256": "ee309f4a451e6c5685d12b571052a4dd5f3a91caae21de096ed3254c4d80d94a",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "77bc14bf095133342fcfc783fc59b17dc14a9df0c4e7bcf539027e7f11356420",
+      "model.py": "ee309f4a451e6c5685d12b571052a4dd5f3a91caae21de096ed3254c4d80d94a"
+    },
+    "metric": "mse",
+    "value": 0.22041378615611523,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "evolved2_subset",
+    "snapshot": "snapshots/evolved2_subset",
+    "model_sha256": "60e24706aaab0ac55d28f700b7e8747f60c9ce82d20e8cc5200a27708e5899ae",
+    "mode": "subset",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "8592940fb2b1fa7dfd47bd2bb48abdb9e5d089bc4771dceff95dc8617331b271",
+      "model.py": "60e24706aaab0ac55d28f700b7e8747f60c9ce82d20e8cc5200a27708e5899ae"
+    },
+    "metric": "mse",
+    "value": 0.06347424923259377,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "evolved2_full",
+    "snapshot": "snapshots/evolved2_full",
+    "model_sha256": "60e24706aaab0ac55d28f700b7e8747f60c9ce82d20e8cc5200a27708e5899ae",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "8592940fb2b1fa7dfd47bd2bb48abdb9e5d089bc4771dceff95dc8617331b271",
+      "model.py": "60e24706aaab0ac55d28f700b7e8747f60c9ce82d20e8cc5200a27708e5899ae"
+    },
+    "metric": "mse",
+    "value": 0.16084433273271173,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "seed3_subset",
+    "snapshot": "snapshots/seed3_subset",
+    "model_sha256": "2837abccb36f596de490d9d743799e3e7d862122bbe426d38b727341dd30177c",
+    "mode": "subset",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "0fdd009c0468a80eafb6793f8a150a1b1ca7f82e61a76caf2c31ea76fd1101f0",
+      "model.py": "2837abccb36f596de490d9d743799e3e7d862122bbe426d38b727341dd30177c"
+    },
+    "metric": "mse",
+    "value": 0.14852667426979443,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "evolved3_subset",
+    "snapshot": "snapshots/evolved3_subset",
+    "model_sha256": "72d9c4240c695b9528a1799dba06cb6253724d34c78c7b4ac6525dccf76b8895",
+    "mode": "subset",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "09a43ed8a8a81ef1d44ed79f26fd263e1ab9ba201559af0ebe4991bdaccdb893",
+      "model.py": "72d9c4240c695b9528a1799dba06cb6253724d34c78c7b4ac6525dccf76b8895"
+    },
+    "metric": "mse",
+    "value": 0.030734280151415883,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "evolved3_full",
+    "snapshot": "snapshots/evolved3_full",
+    "model_sha256": "72d9c4240c695b9528a1799dba06cb6253724d34c78c7b4ac6525dccf76b8895",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "09a43ed8a8a81ef1d44ed79f26fd263e1ab9ba201559af0ebe4991bdaccdb893",
+      "model.py": "72d9c4240c695b9528a1799dba06cb6253724d34c78c7b4ac6525dccf76b8895"
+    },
+    "metric": "mse",
+    "value": 0.10963043534095349,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "ablation0",
+    "snapshot": "snapshots/ablation0",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "726b3398e2bd864907282e2a22d2d28ae4e55afd563f289c7e359002059206a4",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.09858582822233085,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "ablation1",
+    "snapshot": "snapshots/ablation1",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "19f6e03ad838965b4db1d460b01a94eb8c19ccec47d5a2b043bdd5bc4c972298",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.05883410875071907,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "ablation2",
+    "snapshot": "snapshots/ablation2",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "195f9f99c897fcbcfe29a6f0c6f6fb4fe44984b17b8ad9b030ac9b7d9bcc1803",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.07356302176458453,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "ablation3",
+    "snapshot": "snapshots/ablation3",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "9fa4713eec07b0d8bd32554ced0e6216f78b8f10eef512391a1a7853e29f581b",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.10888567824506198,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "ablation4",
+    "snapshot": "snapshots/ablation4",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "141aa6c79b6695818c9896c2c7d6d65f8d9fa48b8b601d9eb0219b527bef5786",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.07018791755513423,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "pruned",
+    "snapshot": "snapshots/pruned",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "e3d68cd0d43e51c1669c2aea0888b1a5dd47b7a6a5563dccabedd4656dba399b",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.05823229610655593,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "pruned_ablation0",
+    "snapshot": "snapshots/pruned_ablation0",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "1dfe5e7c04afadbe2c9162721c8db1149a7a18c2a96a61c72368739d1e1e8734",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.05447212770786648,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "pruned_ablation1",
+    "snapshot": "snapshots/pruned_ablation1",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "6e93d37ab5790a9fd6842a345503ea94c3569fa205e037bb28fe08099ff69b0c",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.06009316512472619,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "pruned_ablation2",
+    "snapshot": "snapshots/pruned_ablation2",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "2c60e815ad923b57fd3c048f33fcca1485712c9fd5b7ecbff43d5f73bdda0aef",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.09554762557738458,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "pruned_ablation3",
+    "snapshot": "snapshots/pruned_ablation3",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "22c9d8b19dbf0797eb16563bb2d0900802ef376a8a97308530e7bc00930ddac6",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.05777493013852412,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "pruned_ablation4",
+    "snapshot": "snapshots/pruned_ablation4",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "79ed78d6194f55d75363375f6a060e46bf937944e770823e7bb0f40ee0d69382",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.05754927577186512,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "pruned_r1",
+    "snapshot": "snapshots/pruned_r1",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "1dfe5e7c04afadbe2c9162721c8db1149a7a18c2a96a61c72368739d1e1e8734",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.05462979989215312,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "pruned_r1_ablation0",
+    "snapshot": "snapshots/pruned_r1_ablation0",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "87e7066d79ade3f1ff08e052235652e4302b4bda135acfaaac7e4b089d6c1233",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.05442131387508055,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "pruned_r1_ablation1",
+    "snapshot": "snapshots/pruned_r1_ablation1",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "72ecb84413bca7a11ce380993e7c40e391ed34d285fae3d6feb1b83a59ffbd97",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.054307822760618754,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "pruned_r1_ablation2",
+    "snapshot": "snapshots/pruned_r1_ablation2",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "3925d5fbdbf5815b1867d13ce11e5267e3a57e946a7631134c7241dc83eeeb3a",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.0600566434554818,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "pruned_r1_ablation3",
+    "snapshot": "snapshots/pruned_r1_ablation3",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "5ff810e131a50a2649f6cabcf37688018c341f82f437bb1e1bd4fd485c512586",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.09544691322728058,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "rebuttal0",
+    "snapshot": "snapshots/rebuttal0",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": true,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "1dfe5e7c04afadbe2c9162721c8db1149a7a18c2a96a61c72368739d1e1e8734",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.07356417914727774,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "sens_0_0",
+    "snapshot": "snapshots/sens_0_0",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "c5f4f5db89279418225e63f27b3d0a15b70d079d777cd42d6aefd074f0f0e6e9",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.05505968311308464,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "sens_0_1",
+    "snapshot": "snapshots/sens_0_1",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "validation",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "415a9aff47426d243297234e2f4602bcac4f9dddfe64a5e762600d2cc25e2f51",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.09778363279509004,
+    "eval_timeout": 120.0
+  },
+  {
+    "label": "final_test",
+    "snapshot": "snapshots/final_test",
+    "model_sha256": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503",
+    "mode": "full",
+    "split": "test",
+    "extra": false,
+    "files": {
+      "task_spec.json": "eb9e431d5177b8b9676749f084d970017b205d6dd58bfecc44ddca9fcf410038",
+      "config.json": "1dfe5e7c04afadbe2c9162721c8db1149a7a18c2a96a61c72368739d1e1e8734",
+      "model.py": "86edfebfeed7352f0473e62d4f1c6b4dd13b262fd12ba8f6dd70193999347503"
+    },
+    "metric": "mse",
+    "value": 0.07135938078484255,
+    "eval_timeout": 120.0
+  }
+]

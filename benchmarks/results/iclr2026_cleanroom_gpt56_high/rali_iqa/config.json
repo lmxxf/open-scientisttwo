@@ -1,0 +1,32 @@
+{
+  "method": "cross_fitted_robust_convex_ensemble",
+  "members": [
+    "standardized_dual_kernel_rali",
+    "episodic_token_domain_generalization"
+  ],
+  "stacking_features": [
+    "member_prediction",
+    "member_view_variance",
+    "anchor_entropy"
+  ],
+  "weight_constraints": "nonnegative_sum_to_one",
+  "weight_selection": "nested_source_oof",
+  "selection_objective": "mean_mse_plus_0.5_worst_pseudo_domain_mse",
+  "pseudo_domains": [
+    "localized_patch_dropout",
+    "patch_noise_scale",
+    "global_feature_affine_shift"
+  ],
+  "member_vertices_in_search": true,
+  "test_time": "frozen_deterministic_multi_view_consensus",
+  "consensus_views": 4,
+  "uncertainty": "member_disagreement_plus_view_variance",
+  "degeneracy_policy": "truncate_null_eigenspace",
+  "finite_checks": true,
+  "enable_standardized_dual_kernel_rali": true,
+  "enable_episodic_token_domain_generalization": false,
+  "enable_robust_pseudo_domain_objective": false,
+  "enable_multi_view_consensus": false,
+  "enable_uncertainty": false,
+  "enable_dual_linear_kernel": false
+}

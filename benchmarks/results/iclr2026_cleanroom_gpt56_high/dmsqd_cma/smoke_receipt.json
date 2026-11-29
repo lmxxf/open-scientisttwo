@@ -1,0 +1,62 @@
+{
+  "success": true,
+  "best": {
+    "config": {
+      "algorithm": "boundary_corrected_sep_cma_mae",
+      "evolution_paths": true,
+      "cumulative_step_size_adaptation": true,
+      "rank_one_update": true,
+      "rank_mu_update": false,
+      "sigma_init_scale": 0.38,
+      "sigma_min": 0.001,
+      "sigma_max": 2.5,
+      "bound_handler": "mirror_reflection",
+      "adaptation_displacement": "realized_post_bound",
+      "restart_triggers": [
+        "no_archive_improvement_5_generations",
+        "sigma_at_floor",
+        "covariance_condition_above_1000000"
+      ],
+      "restart_distribution": "uniform_full_domain",
+      "use_mirror_reflection": false,
+      "restart_on_no_archive_improvement": false
+    },
+    "value": 0.4140290135097674,
+    "label": "pruned_r2",
+    "snapshot": "pruned_r2"
+  },
+  "baseline_full": 0.446173537723461,
+  "final_test": 0.4208368314682529,
+  "local_score": 5.142857142857142,
+  "local_decision": "Accept",
+  "claims": 36,
+  "roles": 39,
+  "protected_hashes": {
+    "eval.py": "71ff388be53640944b1159c3fc89971493799cf04c5c20ca5d37eeff7468ba8a",
+    "data.py": "01ca12d498e62e4dc85b824a90551860ebfe642e4ccd5ce4f8fd6ca841ac027e",
+    "task_spec.json": "37fd4f693281917c8c5a1e5e2bd6d88e5bc09a4389df88a6247d11883f1dc24c",
+    "public_api.py": "36a7ed221b815a7fe28d5bfdc16b8d247ea970a5f73b5cab7f903ac8f8491e96"
+  },
+  "command": [
+    "/home/lmxxf/work/ai-theorys-study/wechat/assets/383/open-scientisttwo/open_scientisttwo/pipeline.py",
+    "--source",
+    "benchmarks/dmsqd_cma",
+    "--model",
+    "gpt-5.6-sol",
+    "--reasoning-effort",
+    "high",
+    "--K",
+    "3",
+    "--S",
+    "3",
+    "--ablation-plan-count",
+    "5",
+    "--eval-timeout",
+    "120",
+    "--role-timeout",
+    "900",
+    "--output",
+    "/var/tmp/ost-clean-iclr2026/dmsqd_cma"
+  ],
+  "seconds": 3550.1878273440525
+}

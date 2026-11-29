@@ -1,0 +1,73 @@
+{
+  "success": true,
+  "best": {
+    "config": {
+      "method": "cross_fitted_robust_convex_ensemble",
+      "members": [
+        "standardized_dual_kernel_rali",
+        "episodic_token_domain_generalization"
+      ],
+      "stacking_features": [
+        "member_prediction",
+        "member_view_variance",
+        "anchor_entropy"
+      ],
+      "weight_constraints": "nonnegative_sum_to_one",
+      "weight_selection": "nested_source_oof",
+      "selection_objective": "mean_mse_plus_0.5_worst_pseudo_domain_mse",
+      "pseudo_domains": [
+        "localized_patch_dropout",
+        "patch_noise_scale",
+        "global_feature_affine_shift"
+      ],
+      "member_vertices_in_search": true,
+      "test_time": "frozen_deterministic_multi_view_consensus",
+      "consensus_views": 4,
+      "uncertainty": "member_disagreement_plus_view_variance",
+      "degeneracy_policy": "truncate_null_eigenspace",
+      "finite_checks": true,
+      "enable_standardized_dual_kernel_rali": true,
+      "enable_episodic_token_domain_generalization": false,
+      "enable_robust_pseudo_domain_objective": false,
+      "enable_multi_view_consensus": false,
+      "enable_uncertainty": false,
+      "enable_dual_linear_kernel": false
+    },
+    "value": 0.31804899256594643,
+    "label": "pruned_r2",
+    "snapshot": "pruned_r2"
+  },
+  "baseline_full": 0.7483042689459654,
+  "final_test": 0.35192727653701295,
+  "local_score": 5.142857142857142,
+  "local_decision": "Accept",
+  "claims": 35,
+  "roles": 38,
+  "protected_hashes": {
+    "eval.py": "383eef32ab8b0ad50c6050d77747edcd7d0032e76cdb2f2b492e918ccaf8547f",
+    "data.py": "55a207ea15546c4ff3e4d79ea25be9e19b87faec8a4d1586af8e90cfa9a4fbfa",
+    "task_spec.json": "0b654b80295772f7d52d89c73cb29550b412adad6508c148670aaab5f5cd3380"
+  },
+  "command": [
+    "/home/lmxxf/work/ai-theorys-study/wechat/assets/383/open-scientisttwo/open_scientisttwo/pipeline.py",
+    "--source",
+    "benchmarks/rali_iqa",
+    "--model",
+    "gpt-5.6-sol",
+    "--reasoning-effort",
+    "high",
+    "--K",
+    "3",
+    "--S",
+    "3",
+    "--ablation-plan-count",
+    "5",
+    "--eval-timeout",
+    "120",
+    "--role-timeout",
+    "900",
+    "--output",
+    "/var/tmp/ost-clean-iclr2026/rali_iqa"
+  ],
+  "seconds": 4433.37632136303
+}

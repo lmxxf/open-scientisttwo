@@ -1,0 +1,69 @@
+{
+  "mse": 0.5185900246413007,
+  "clean_recon_mse": 0.062476438489885745,
+  "normalized_clean_mse": 0.6532511596800321,
+  "fve": 0.34674884031996794,
+  "precision": 0.38522272186917506,
+  "recall": 0.39940058187472705,
+  "f1": 0.391882032858366,
+  "probe_accuracy": 0.9410714285714286,
+  "dictionary_mean_max_cosine": 0.5580957874181162,
+  "mean_active_l0": 16.55357142857143,
+  "baselines": {
+    "relu_ista": {
+      "mse": 0.531302,
+      "clean_recon_mse": 0.065016,
+      "normalized_clean_mse": 0.679825,
+      "fve": 0.3202,
+      "precision": 0.3986,
+      "recall": 0.3839,
+      "f1": 0.3907,
+      "probe_accuracy": 0.9393,
+      "paired_delta_mean": 0.012712,
+      "paired_delta_t95_ci": 0.001254
+    },
+    "topk_sae": {
+      "mse": 0.52416,
+      "clean_recon_mse": 0.064057,
+      "normalized_clean_mse": 0.66979,
+      "fve": 0.3302,
+      "precision": 0.3798,
+      "recall": 0.4214,
+      "f1": 0.3993,
+      "probe_accuracy": 0.9375,
+      "paired_delta_mean": 0.00557,
+      "paired_delta_t95_ci": 0.001463
+    },
+    "gated_sae": {
+      "mse": 0.525643,
+      "clean_recon_mse": 0.064565,
+      "normalized_clean_mse": 0.675124,
+      "fve": 0.3249,
+      "precision": 0.3841,
+      "recall": 0.4243,
+      "f1": 0.4029,
+      "probe_accuracy": 0.9357,
+      "paired_delta_mean": 0.007053,
+      "paired_delta_t95_ci": 0.001708
+    },
+    "laplacian_tsae": {
+      "mse": 0.51859,
+      "clean_recon_mse": 0.062476,
+      "normalized_clean_mse": 0.653251,
+      "fve": 0.3467,
+      "precision": 0.3852,
+      "recall": 0.3994,
+      "f1": 0.3919,
+      "probe_accuracy": 0.9411,
+      "paired_delta_mean": 0.0,
+      "paired_delta_t95_ci": 0.0
+    }
+  },
+  "runtime_ms": 101.4033,
+  "num_sequences": 20,
+  "d_in": 48,
+  "m_dict": 192,
+  "mode": "full",
+  "split": "validation",
+  "extra": false
+}

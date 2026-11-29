@@ -1,0 +1,92 @@
+{
+  "success": true,
+  "best": {
+    "config": {
+      "name": "phase_covariance_graph_core",
+      "channel_encoder": {
+        "node_features": [
+          "lead_specific_temporal_statistics",
+          "band_power",
+          "residual_morphology"
+        ],
+        "edge_features": [
+          "shrinkage_covariance",
+          "zero_lag_correlation",
+          "lagged_cross_correlation",
+          "complex_cross_spectral_coherence"
+        ],
+        "lags": [
+          -8,
+          -4,
+          -2,
+          0,
+          2,
+          4,
+          8
+        ],
+        "frequency_bands": [
+          "low",
+          "mid",
+          "high"
+        ]
+      },
+      "graph": {
+        "adjacency": "cohort_template_plus_sample_adaptive",
+        "top_k": 4,
+        "message_passing_layers": 2,
+        "aggregation": "attention_weighted_core_token",
+        "preserve_channel_identity": true
+      },
+      "classifier": "small_residual_mlp",
+      "loss": "class_balanced_cross_entropy",
+      "ablations": [
+        "uniform_channel_mean",
+        "covariance_only",
+        "remove_lagged_edges",
+        "remove_complex_phase",
+        "fixed_adjacency"
+      ],
+      "toggles": {
+        "use_sample_adaptive_adjacency": false,
+        "use_message_passing": false
+      },
+      "use_attention_core": false
+    },
+    "value": 0.042252109709377206,
+    "label": "pruned_r2",
+    "snapshot": "pruned_r2"
+  },
+  "baseline_full": 0.27126076612500827,
+  "final_test": 0.04513721715093655,
+  "local_score": 4.857142857142857,
+  "local_decision": "Reject",
+  "claims": 32,
+  "roles": 36,
+  "protected_hashes": {
+    "eval.py": "911aab1015d6d201924fafa9261bf7109f92642b8de53926a7c88ad302ed5bc9",
+    "data.py": "ca89b7fb8f947983efaf59a96feabd5cc6a17e48658e8f555f31eafad048fc09",
+    "task_spec.json": "28e921f8e7dc6cdbc6116a03116d3bfe38fc08e9d7d72e03eaa6f6be90becbfb"
+  },
+  "command": [
+    "/home/lmxxf/work/ai-theorys-study/wechat/assets/383/open-scientisttwo/open_scientisttwo/pipeline.py",
+    "--source",
+    "benchmarks/tech_medts",
+    "--model",
+    "gpt-5.6-sol",
+    "--reasoning-effort",
+    "high",
+    "--K",
+    "3",
+    "--S",
+    "3",
+    "--ablation-plan-count",
+    "5",
+    "--eval-timeout",
+    "120",
+    "--role-timeout",
+    "900",
+    "--output",
+    "/var/tmp/ost-clean-iclr2026/tech_medts"
+  ],
+  "seconds": 4471.21105849999
+}
