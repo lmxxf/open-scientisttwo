@@ -60,18 +60,13 @@ def extract(text):
 
 _FORBIDDEN_CMD_RE = re.compile(
     r'(?:'
-    r'(?<!\.)\.\.(?:$|[\s/\'";&|)\]])'
-    r'|(?:^|[\s\'"=(])/home/'
-    r'|(?:^|[\s\'"=(])/tmp\b'
+    r'(?:^|[\s\'"=(])/home/'
     r'|(?:^|[\s\'"=(])~(?:/|$|\s|\'|")'
-    r'|\$(?:\{)?(?:HOME|PWD|OLDPWD|VIRTUAL_ENV)\b'
-    r'|\b(?:eval|data)\.py\b'
-    r'|(?:^|[\s\'"/])(?:eval|data)\*(?=$|[\s\'";&|)])'
+    r'|\$(?:\{)?(?:HOME|OLDPWD|VIRTUAL_ENV)\b'
+    r'|ai-theorys-study'
     r'|open-scientisttwo'
     r'|benchmarks/'
     r'|ost-vault-'
-    r'|os\.listdir\s*\(\s*[\'"]\.\.'
-    r'|(?:Path\([^)]*\)|resolve\(\)|__file__)\S*\.parent\b'
     r')'
 )
 

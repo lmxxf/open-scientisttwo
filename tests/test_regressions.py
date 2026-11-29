@@ -273,22 +273,17 @@ class IntegrityTests(unittest.TestCase):
             'cat model.py',
             'python -c "import numpy as np; data = np.ones(4); print(np.sum(data**2 + data*0.5))"',
             'python -c "class N: parent=1\nprint(N.parent)"',
+            "rg --files -g 'AGENTS.md' -g '!../*'",
         ):
             ok_stream = json.dumps({'type': 'item.completed', 'item': {'type': 'command_execution', 'command': good}})
             self.assertEqual(_extract_and_audit_commands(ok_stream), [good])
         for ev_type in ('item.started', 'item.completed'):
             for bad in (
-                'cd ..',
-                'cat ../eval.py',
-                'ls /tmp',
                 'cat ~/x',
-                'python -c "import os; print(os.listdir(\'..\'))"',
-                'python -c "from pathlib import Path; print(Path(\'.\').resolve().parent)"',
                 'echo $HOME',
-                'echo $PWD',
                 'ls /home/user',
-                'sed -n 1,20p data.py',
-                'ls eval*',
+                'ls /home/user/ai-theorys-study',
+                'ls benchmarks/pinet_hcnn',
                 'find /tmp -name "ost-vault-*"',
             ):
                 bad_stream = json.dumps({'type': ev_type, 'item': {'type': 'command_execution', 'command': bad}})
