@@ -205,8 +205,14 @@ class Pipeline:
                     self.feedback = 'Runtime execution failed; fix the bug in model.py/config: ' + (getattr(self, 'execution_error', '') or 'unknown error')
                     return 'Engineer'
                 result = self.agent(mode+' Critic', f'Result {value}, baseline {baseline}. Return {{"decision":"Good|Bad|Engineer","feedback":"..."}}. Good requires a strict improvement in {getattr(self, "spec", {}).get("primary_metric", "mse")}; higher_is_better={getattr(self, "spec", {}).get("higher_is_better", False)}.')
-                self.feedback = result.get('feedback', '')
-                decision = result['decision']
+                self.feedback = result.get('feedback') or result.get('reason') or ''
+                raw_dec = str(result.get('decision', '')).strip().lower()
+                if raw_dec in ('good', 'accept', 'pass'):
+                    decision = 'Good'
+                elif raw_dec in ('engineer', 'refine', 'fix', 'retry'):
+                    decision = 'Engineer'
+                else:
+                    decision = 'Bad'
                 if decision == 'Good' and not better(value[1], baseline, getattr(self, 'spec', {'higher_is_better': False})):
                     return 'Bad'
                 return decision
