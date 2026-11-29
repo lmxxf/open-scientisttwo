@@ -473,7 +473,7 @@ def main():
     if Path(a.output).exists():
         p.error('output must be a fresh nonexisting directory')
     # Always outside the parent repository: children cannot inherit its AGENTS files.
-    scratch = Path(tempfile.mkdtemp(prefix='open-scientisttwo-', dir='/tmp'))
+    scratch = Path(tempfile.mkdtemp(prefix='ost-ws-', dir='/tmp'))
     pipeline = Pipeline(scratch, Path(a.source).resolve(), a.fast_demo, a.backend, a.custom, a.max_peer_rounds, a.model, a.role_timeout, a.limitation_rounds, a.K, a.S, a.engineering_budget, a.ablation_plan_count, a.ablation_refinement, json.loads(a.review_weights) if a.review_weights else None, a.eval_timeout, a.reasoning_effort)
     started = time.monotonic()
     try:
