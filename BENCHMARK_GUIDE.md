@@ -96,3 +96,38 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 # 2) 用 --fast-demo 跑一轮 6 分钟端到端快速闭环，确认 I1-I4 审计与 LaTeX PDF 编译全绿
 open-scientisttwo --source your_task_dir --fast-demo --output /tmp/test-your-task
 ```
+
+---
+
+## 三、 `open-scientisttwo` 完整命令行参数参考（供进阶调参与自动化脚本使用）
+
+```bash
+open-scientisttwo \
+  --source benchmarks/tech_medts \
+  --prompt "可选：用一句自然语言指定研究切入方向（不传则自动从 baseline_paper.md 审题）" \
+  --backend codex \
+  --model gpt-5.6-sol --reasoning-effort high \
+  --K 3 --S 3 --ablation-plan-count 5 \
+  --max-peer-rounds 1 \
+  --eval-timeout 180 --role-timeout 900 \
+  --output /tmp/ost-tech-56h
+```
+
+| 参数名 | 默认值 | 详细说明 |
+| :--- | :---: | :--- |
+| `--source` | `examples/toy_ridge_ood` | 待研究的任务目录路径（含 `model.py`, `eval.py`, `data.py`, `baseline_paper.md`, `task_spec.json`）。 |
+| `--prompt` | `None` | 可选的自然语言研究提示词（注入工序 1 局限分析与种子假设生成）。 |
+| `--output` | 必填 | 实验输出目录（必须是不存在的新路径，防止覆盖历史产物）。 |
+| `--fast-demo` | `False` | 快速冒烟开关：开启后将局限分析与进化轮次均缩减为 `1` 轮（约 6–8 分钟跑通全 6 道工序）。 |
+| `--backend` | `codex` | 底层命令行智能体后端，支持 `codex`、`claude` 或 `custom`（配合 `--custom` 传入自定义命令前缀）。 |
+| `--model` | `gpt-6.1-sol` | 调用的底层模型名称（如 `gpt-6.1-sol`、`gpt-5.6-sol`）。 |
+| `--reasoning-effort` | `low` | 思考档位，可选 `low` / `medium` / `high` / `xhigh`。 |
+| `--limitation-rounds` | `16`（fast 为 `1`） | 工序 1 局限提取与核验的最大打回补充轮数。 |
+| `--K` / `--S` | `4` / `4` | 工序 3 最大轨迹进化轮数 `K`，以及攒够 `S` 个跑赢全量基线的成功分支即提前进入下一阶段。 |
+| `--engineering-budget` | `2` | 工序 2 每个候选分支遇到报错或小幅未达标时，允许工程修补员微调修复的最大次数。 |
+| `--ablation-plan-count` | `3`（可设 `3..5`） | 工序 4 每次围绕最优方案规划的单组件减法消融实验组数。 |
+| `--ablation-refinement` | `1`（`0` 或 `1`） | 是否开启二阶迭代帕累托减法剪枝（自动剔除无实质增益的冗余模块开关）。 |
+| `--max-peer-rounds` | `1`（`0..2`） | 工序 5 场内模拟同行评审与补跑扩展实验轮数（默认 `1` 轮防止审稿器过拟合）。 |
+| `--eval-timeout` / `--role-timeout` | `spec` / `240` | 单次运行 `eval.py` 的秒数上限与单次调用 CLI 角色的秒数上限。 |
+| `--resume-post-test` | `None` | 从已完成留出测试集评测的快照目录断点续跑工序 6 出厂审计。 |
+

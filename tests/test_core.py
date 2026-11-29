@@ -88,4 +88,11 @@ class Core(unittest.TestCase):
         def limited(req,**kw):raise urllib.error.HTTPError(req.full_url,429,'rate',{},None)
         with self.assertRaisesRegex(RuntimeError,'429'):Client(opener=limited).review('t')
 
+    def test_prompt_injection(self):
+        from open_scientisttwo.pipeline import Pipeline
+        with tempfile.TemporaryDirectory() as d:
+            p = Pipeline(d, Path('examples/toy_ridge_ood'), True, prompt='Design a robust outlier-resistant regressor')
+            spec_saved = json.loads((Path(d)/'task_spec.json').read_text())
+            self.assertEqual(spec_saved['research_prompt'], 'Design a robust outlier-resistant regressor')
+
 if __name__=='__main__':unittest.main()

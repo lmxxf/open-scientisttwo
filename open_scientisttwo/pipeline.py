@@ -31,9 +31,11 @@ def stage(candidate, critic, refine, max_rounds):
 
 
 class Pipeline:
-    def __init__(self, root, source, fast=False, backend='codex', custom=None, peer_rounds=1, model='gpt-6.1-sol', timeout=240, limitation_rounds=None, K=None, S=4, engineering=2, ablation_count=3, ablation_refinement=1, weights=None, eval_timeout=None, reasoning_effort='low'):
+    def __init__(self, root, source, fast=False, backend='codex', custom=None, peer_rounds=1, model='gpt-6.1-sol', timeout=240, limitation_rounds=None, K=None, S=4, engineering=2, ablation_count=3, ablation_refinement=1, weights=None, eval_timeout=None, reasoning_effort='low', prompt=None):
         self.root, self.source = Path(root), Path(source)
         self.spec = load_spec(source)
+        if prompt and str(prompt).strip():
+            self.spec['research_prompt'] = str(prompt).strip()
         if eval_timeout is not None:
             self.spec["eval_timeout"] = eval_timeout
         if self.spec['eval_timeout'] <= 0:
@@ -262,7 +264,8 @@ class Pipeline:
         save(self.root/'claims.json', self.claims)
 
     def run(self):
-        limitations, limitation_verdict = stage(lambda: self.agent('Limitation Extractor', 'Read baseline_paper.md and model.py. Return {"limitations":[...]}.'),
+        user_goal = f'Research goal: {self.spec["research_prompt"]}. ' if self.spec.get('research_prompt') else ''
+        limitations, limitation_verdict = stage(lambda: self.agent('Limitation Extractor', user_goal + 'Read baseline_paper.md and model.py. Return {"limitations":[...]}.'),
             lambda v: 'Good' if self.agent('Limitation Verifier', f'Check {v}. Return {{"complete":true|false}}.')['complete'] else 'Engineer',
             lambda v: self.agent('Limitation Extractor', f'Expand {v}. Return {{"limitations":[...]}}.'),
             self.limitation_rounds)
@@ -290,7 +293,7 @@ class Pipeline:
                 if doi.casefold() in seed_set:
                     raise
         save(self.root/'references.json', self.refs)
-        ideas = self.agent('Seed Generator and Novelty Checker', 'Read baseline_paper.md, model.py, related_work.xml and references.json. '
+        ideas = self.agent('Seed Generator and Novelty Checker', user_goal + 'Read baseline_paper.md, model.py, related_work.xml and references.json. '
             f'For {self.spec["title"]}, propose {self.K+2} distinct evidence-grounded algorithmic improvements addressing the identified limitations: {limitations}. '
             'Return {"ideas":[{"config":{},"novelty":0,"rationale":"..."},...]}')['ideas']
         if len(ideas) < self.K+2:
@@ -514,6 +517,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--eval-timeout', type=float)
     p.add_argument('--source', default='examples/toy_ridge_ood')
+    p.add_argument('--prompt', help='Optional natural-language research goal or direction')
     p.add_argument('--output', required=True)
     p.add_argument('--fast-demo', action='store_true')
     p.add_argument('--backend', choices=['codex','claude','custom'], default='codex')
@@ -535,7 +539,7 @@ def main():
         p.error('output must be a fresh nonexisting directory')
     # Always outside the parent repository: children cannot inherit its AGENTS files.
     scratch = Path(tempfile.mkdtemp(prefix='ost-ws-', dir='/tmp'))
-    pipeline = Pipeline(scratch, Path(a.source).resolve(), a.fast_demo, a.backend, a.custom, a.max_peer_rounds, a.model, a.role_timeout, a.limitation_rounds, a.K, a.S, a.engineering_budget, a.ablation_plan_count, a.ablation_refinement, json.loads(a.review_weights) if a.review_weights else None, a.eval_timeout, a.reasoning_effort)
+    pipeline = Pipeline(scratch, Path(a.source).resolve(), a.fast_demo, a.backend, a.custom, a.max_peer_rounds, a.model, a.role_timeout, a.limitation_rounds, a.K, a.S, a.engineering_budget, a.ablation_plan_count, a.ablation_refinement, json.loads(a.review_weights) if a.review_weights else None, a.eval_timeout, a.reasoning_effort, prompt=a.prompt)
     started = time.monotonic()
     try:
         if a.resume_post_test:
