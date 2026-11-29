@@ -1,32 +1,46 @@
-"""Baseline Vanilla TeCh / CoTAR (Yu et al., ICLR 2026 Oral, arXiv:2602.18473):
-Centralized Core Token Aggregation-Redistribution over channel-patched medical time series.
-"""
+"""CoTAR / TeCh baseline for multi-channel medical time series (Yu et al., arXiv:2602.18473)."""
 import numpy as np
 
 
 def _extract_cotar_features(X, patch_len=16):
-    # X: (N, C, T) -> per-channel z-score normalization
+    X = np.asarray(X, dtype=float)
     Xn = (X - np.mean(X, axis=-1, keepdims=True)) / (np.std(X, axis=-1, keepdims=True) + 1e-6)
     N, C, T = Xn.shape
-    n_patches = T // patch_len
-    Xp = Xn[:, :, :n_patches * patch_len].reshape(N, C, n_patches, patch_len)
-    core_token = np.mean(Xp, axis=1)
-    redistributed = Xp - core_token[:, None, :, :]
-    feat_core_mean = np.mean(core_token, axis=1)
-    feat_core_std = np.std(core_token, axis=1)
-    feat_chan_energy = np.mean(redistributed ** 2, axis=(2, 3))
-    return np.hstack([feat_core_mean, feat_core_std, feat_chan_energy])
+    n_patches = max(1, T // patch_len)
+    trimmed = Xn[:, :, :n_patches * patch_len]
+    Xp = trimmed.reshape(N, C, n_patches, patch_len)
+
+    core_patches = np.mean(Xp, axis=1)
+    core_series = np.mean(Xn, axis=1)
+    redistributed = Xp - core_patches[:, None, :, :]
+
+    feat_core_mean = np.mean(core_patches, axis=1)
+    feat_core_std = np.std(core_patches, axis=1)
+    core_spec = np.abs(np.fft.rfft(core_series, axis=-1))[:, 1:min(17, T // 2 + 1)]
+    chan_spec = np.mean(np.abs(np.fft.rfft(Xn, axis=-1))[:, :, 1:min(13, T // 2 + 1)], axis=1)
+
+    feat_res_energy = np.mean(redistributed ** 2, axis=(2, 3))
+    feat_res_patch_std = np.std(np.sqrt(np.mean(redistributed ** 2, axis=-1) + 1e-8), axis=2)
+
+    return np.hstack([
+        feat_core_mean,
+        feat_core_std,
+        core_spec,
+        chan_spec,
+        feat_res_energy,
+        feat_res_patch_std,
+    ])
 
 
 def run_tech_medts(bundle, config=None):
     cfg = config or {}
     ridge = float(cfg.get("ridge", 2.0))
     label_smooth = float(cfg.get("label_smoothing", 0.05))
-    patch_len = int(cfg.get("patch_len", 16))
+    patch_len = max(4, int(cfg.get("patch_len", 16)))
 
     outputs = {}
     for c_name, cohort in bundle["cohorts"].items():
-        K = cohort["num_classes"]
+        K = int(cohort["num_classes"])
         Phi_tr = _extract_cotar_features(cohort["X_train"], patch_len=patch_len)
         Phi_ev = _extract_cotar_features(cohort["X_eval"], patch_len=patch_len)
         mu = np.mean(Phi_tr, axis=0, keepdims=True)

@@ -1,4 +1,6 @@
 {
-  "l1_penalty": 0.16,
-  "ista_iterations": 18
+  "l1_penalty": 0.12,
+  "temporal_smoothness": 0.12,
+  "ista_iterations": 24,
+  "dict_steps": 4
 }

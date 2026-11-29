@@ -5,20 +5,16 @@
   "arxiv_query": "id:2601.01082",
   "seed_dois": [
     "10.48550/arXiv.2601.01082",
+    "10.48550/arXiv.2305.01264",
     "10.48550/arXiv.2210.02622",
     "10.48550/arXiv.2205.10752",
-    "10.48550/arXiv.1912.02400",
-    "10.48550/arXiv.2106.03894",
-    "10.48550/arXiv.1610.05729",
-    "10.48550/arXiv.2007.05352",
-    "10.48550/arXiv.2305.01264",
     "10.48550/arXiv.2009.08438",
-    "10.48550/arXiv.2112.03534",
-    "10.48550/arXiv.2211.12610"
+    "10.48550/arXiv.1912.02400",
+    "10.48550/arXiv.1610.05729"
   ],
-  "coding_guidance": "Edit only model.py; never modify protected files (eval.py, data.py, task_spec.json, baseline_paper.md). Preserve optimize_qd(task, config) returning {'archive_q': (g, g) float array (-inf for empty cells), 'archive_x': (g, g, d) float array} within the evaluation budget task['budget_generations'] * task['batch_size'] using only the public black-box helpers evaluate_candidates(X, task) and archive_cell_indices(desc, g) from data.py (never inspect hidden oracle keys in task). Expose separable algorithmic sub-mechanisms as boolean switches in config for subtractive ablation.",
+  "coding_guidance": "Edit only model.py; preserve optimize_qd(task, config) taking task {'task_id': int, 'dim': int, 'grid_size': int, 'budget_generations': int, 'batch_size': int, 'seed': int, 'lower_bound': float, 'upper_bound': float, 'evaluate_fn': callable} and returning {'archive_q': (grid_size, grid_size) float array (-inf for empty cells), 'archive_x': (grid_size, grid_size, dim) float array} within task['budget_generations'] * task['batch_size'] candidate evaluations via task['evaluate_fn'](X) and public_api.archive_cell_indices(descriptors, grid_size). Never modify eval.py, data.py, or public_api.py.",
   "eval_timeout": 120,
   "metric_atol": 1e-9,
   "metric_rtol": 1e-6,
-  "metric_description": "Quality-Diversity loss mse = 1.0 - normalized_qd_score across 16 tasks (d in [24, 36, 48, 64], 14x14 descriptor archive, 952 black-box evaluations), reporting normalized QD-Score, Archive Coverage, Mean Elite Quality, and CVaR-10% Tail Quality against MAP-Elites (arXiv:2009.08438), CMA-ME (arXiv:1912.02400), sep-CMA-MAE (arXiv:2210.02622), and LM-MA-MAE (arXiv:2210.02622) with paired 95% confidence intervals."
+  "metric_description": "Primary metric mse = 1.0 - normalized_qd_score averaged across black-box quality-diversity optimization tasks."
 }

@@ -1,16 +1,19 @@
-# Temporal Sparse Autoencoders for Sequential Residual-Stream Representations (Baseline Summary)
+# Temporal Sparse Autoencoders for Sequential Representations
 
-## 1. Problem Formulation and Related Literature
+## 1. Problem Formulation
 
-Sparse Autoencoders (SAEs) decompose sequential neural residual-stream activations $X_t \in \mathbb{R}^{d_{\text{in}}}$ ($t = 1, \dots, T$) into sparse nonnegative latent representations $Z_t \in \mathbb{R}_+^{m_{\text{dict}}}$ ($m_{\text{dict}} > d_{\text{in}}$) over unit-norm dictionary atoms $D \in \mathbb{R}^{d_{\text{in}} \times m_{\text{dict}}}$. Prior work includes ReLU-$\ell_1$ SAEs (`arXiv:2309.08600`), Gated SAEs (`arXiv:2404.16014`), JumpReLU SAEs (`arXiv:2407.14435`), TopK SAEs (`arXiv:2406.04093`), Gemma Scope (`arXiv:2408.05147`), temporal smoothness/contrastive `T-SAE` (`Bhalla et al., ICLR 2026`, `arXiv:2511.05541`), spatio-temporal SAEs (`arXiv:2604.03919`), temporal island SAEs (`arXiv:2611.03420`), and Koopman latent autoencoders (`arXiv:1712.09707`, `arXiv:2608.29057`).
+Sparse Autoencoders (SAEs) decompose sequential neural activations $X_t \in \mathbb{R}^{d_{\text{in}}}$ ($t = 1, \dots, T$) into sparse nonnegative latent codes $Z_t \in \mathbb{R}_+^{m_{\text{dict}}}$ ($m_{\text{dict}} > d_{\text{in}}$) over unit-norm dictionary columns $D \in \mathbb{R}^{d_{\text{in}} \times m_{\text{dict}}}$ (`ReLU-SAE`, `arXiv:2309.08600`; `Gated SAE`, `arXiv:2404.16014`; `TopK SAE`, `arXiv:2406.04093`; `JumpReLU SAE`, `arXiv:2407.14435`; `Gemma Scope`, `arXiv:2408.05147`; `T-SAE`, `Bhalla et al., ICLR 2026`, `arXiv:2511.05541`).
 
-Given unlabeled sequential training streams $\{X^{(s)}\}$ and an initial dictionary $D_{\text{init}}$, a sequential SAE estimates a dictionary $\hat{D} \in \mathbb{R}^{d_{\text{in}} \times m_{\text{dict}}}$, a latent transition operator $\hat{K} \in \mathbb{R}^{m_{\text{dict}} \times m_{\text{dict}}}$, sparse nonnegative codes $\hat{Z}_t \ge 0$, and signal reconstructions $\hat{X}_t = \hat{Z}_t \hat{D}^\top$.
+Given unlabeled training sequences $\{X^{(s)}\}_{s=1}^N$ with $X^{(s)} \in \mathbb{R}^{T \times d_{\text{in}}}$ and an initial dictionary $D_{\text{init}}$, a temporal sparse autoencoder estimates a refined unit-column dictionary $\hat{D} \in \mathbb{R}^{d_{\text{in}} \times m_{\text{dict}}}$, nonnegative sparse trajectories $\hat{Z} \in \mathbb{R}_+^{T \times m_{\text{dict}}}$, and reconstructions $\hat{X} = \hat{Z} \hat{D}^\top$ on evaluation sequences.
 
-## 2. Baseline Framewise ISTA Sparse Autoencoder (`model.py`)
+## 2. Baseline Method (`model.py`)
 
-The baseline normalizes the columns of $D_{\text{init}}$, sets $\hat{K} = I_{m_{\text{dict}}}$, and independently encodes each sequence $X \in \mathbb{R}^{T \times d_{\text{in}}}$ via $N_{\text{iter}}$ steps of nonnegative Iterative Shrinkage-Thresholding (ISTA) on $\frac{1}{2}\|X - Z D^\top\|_F^2 + \lambda \|Z\|_1$ with Lipschitz step size $\eta = 0.95 / \|D\|_2^2$:
-$$Z^{(k+1)} = \max\!\bigl(0,\; Z^{(k)} - \eta (Z^{(k)} D^\top - X) D - \eta \lambda \mathbf{1}\bigr).$$
+Following temporal smoothness formulations (`arXiv:2511.05541`), `model.py` implements a Laplacian Temporal Sparse Autoencoder (`Laplacian T-SAE`). Each sequence $X \in \mathbb{R}^{T \times d_{\text{in}}}$ is encoded by minimizing the temporally regularized sparse coding objective:
+$$\min_{Z \ge 0} \frac{1}{2} \|X - Z D^\top\|_F^2 + \lambda \|Z\|_1 + \frac{\gamma}{2} \sum_{t=1}^{T-1} \|Z_{t+1} - Z_t\|_2^2,$$
+via nonnegative proximal gradient updates with Lipschitz step size $\eta = 0.92 / (\|D\|_2^2 + 4\gamma)$:
+$$Z^{(k+1)} = \max\bigl(0,\; Z^{(k)} - \eta \bigl((Z^{(k)} D^\top - X) D + \gamma L_{\text{temp}} Z^{(k)}\bigr) - \eta \lambda \mathbf{1}\bigr),$$
+where $(L_{\text{temp}} Z)_t = 2 Z_t - Z_{t-1} - Z_{t+1}$ for interior steps and one-sided differences at boundaries. On `train_sequences`, `model.py` alternates sparse encoding with diagonal-preconditioned dictionary column updates followed by unit $\ell_2$ column normalization.
 
-## 3. Benchmark Suites and Evaluation Metrics
+## 3. Evaluation Metrics
 
-The benchmark evaluates 20 contextual residual-stream sequences ($T = 56$, $d_{\text{in}} = 48$, $m_{\text{dict}} = 192$, plus dictionary width scaling $m_{\text{dict}} \in \{128, 192, 320\}$) spanning four text/code domains with mid-sequence domain transitions. Metrics include composite `mse`, Fraction of Variance Explained (`FVE`), sparse feature support `Precision`, `Recall`, and `F1`, next-step latent rollout MSE $\|Z_{t+1} - Z_t \hat{K}^\top\|_2^2$, downstream 4-way domain linear probe accuracy, transition-step selectivity, and paired comparisons against ReLU-ISTA, TopK-SAE, Gated SAE, Laplacian T-SAE, and SKAE.
+Evaluation measures normalized clean signal reconstruction error `normalized_clean_mse` and Fraction of Variance Explained `fve`, latent feature support recovery `precision`, `recall`, and `f1`, and downstream linear classification `probe_accuracy`, combined into the primary loss `mse = 0.45 * normalized_clean_mse + 0.35 * (1.0 - f1) + 0.20 * (1.0 - probe_accuracy)`.

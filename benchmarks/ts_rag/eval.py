@@ -1,32 +1,32 @@
-import argparse, json, math, platform, random, statistics, sys, time, tracemalloc
+import argparse
+import json
+import math
+import statistics
+import time
 from pathlib import Path
 import numpy as np
 from data import CHANNELS, dataset
 from model import forecast
 
 
+def _clone_case(case):
+    return {
+        "channel": str(case["channel"]),
+        "query": np.asarray(case["query"], dtype=float).copy(),
+        "bank_keys": np.asarray(case["bank_keys"], dtype=float).copy(),
+        "bank_vals": np.asarray(case["bank_vals"], dtype=float).copy(),
+        "lookback": int(case["lookback"]),
+        "horizon": int(case["horizon"]),
+    }
+
+
 def baseline_vanilla_ts_rag(case, top_k=5, blend=0.7):
-    """Vanilla TS-RAG (arXiv:2503.07649): global z-score cosine top-k average + persistence blend."""
-    x = np.asarray(case["query"], dtype=float)
-    keys = np.asarray(case["bank_keys"], dtype=float)
-    vals = np.asarray(case["bank_vals"], dtype=float)
-    mu_x = float(np.mean(x))
-    std_x = float(np.std(x)) + 1e-6
-    x_norm = (x - mu_x) / std_x
-    mu_k = np.mean(keys, axis=1, keepdims=True)
-    std_k = np.std(keys, axis=1, keepdims=True) + 1e-6
-    k_norm = (keys - mu_k) / std_k
-    sims = (k_norm @ x_norm) / (np.linalg.norm(k_norm, axis=1) * (np.linalg.norm(x_norm) + 1e-8) + 1e-8)
-    idx = np.argsort(sims)[-top_k:]
-    v_norm = (vals[idx] - mu_k[idx]) / std_k[idx]
-    retrieved = mu_x + std_x * np.mean(v_norm, axis=0)
-    return blend * retrieved + (1.0 - blend) * np.full(case["horizon"], x[-1], dtype=float)
+    return forecast(case, {"top_k": top_k, "retrieval_blend": blend})
 
 
-def baseline_dlinear_decomposition(case, kernel=13):
-    """DLinear-style moving-average trend + seasonal lag extrapolation baseline (arXiv:2205.13504)."""
+def baseline_dlinear(case, kernel=13):
     x = np.asarray(case["query"], dtype=float)
-    L, H = len(x), case["horizon"]
+    L, H = len(x), int(case["horizon"])
     pad = kernel // 2
     padded = np.pad(x, (pad, pad), mode="edge")
     trend = np.convolve(padded, np.ones(kernel) / kernel, mode="valid")
@@ -35,15 +35,13 @@ def baseline_dlinear_decomposition(case, kernel=13):
     slope, intercept = np.polyfit(t_idx[-24:], trend[-24:], 1)
     future_t = np.arange(L, L + H, dtype=float)
     trend_fut = intercept + slope * future_t
-    # Seasonal tile from dominant 24-step cycle
     seas_fut = np.resize(seasonal[-24:], H)
     return trend_fut + seas_fut
 
 
 def baseline_timesnet_fft(case, top_modes=4):
-    """TimesNet-style top-m Fourier harmonic extrapolation after linear detrending (arXiv:2210.02186)."""
     x = np.asarray(case["query"], dtype=float)
-    L, H = len(x), case["horizon"]
+    L, H = len(x), int(case["horizon"])
     t_idx = np.arange(L, dtype=float)
     slope, intercept = np.polyfit(t_idx, x, 1)
     res = x - (intercept + slope * t_idx)
@@ -62,45 +60,11 @@ def baseline_timesnet_fft(case, top_modes=4):
     return (intercept + slope * future_t) + recon[L:]
 
 
-def baseline_matched_constant_ridge(case, top_k=12, lam=0.05):
-    """Matched degree-2 Legendre detrended isotropic constant-ridge control (isolating curvature damping, robust despiking, and spectral-temporal retrieval from unregularized quadratic Legendre trend + isotropic ridge)."""
-    x = np.asarray(case["query"], dtype=float)
-    keys = np.asarray(case["bank_keys"], dtype=float)
-    vals = np.asarray(case["bank_vals"], dtype=float)
-    L, H = len(x), case["horizon"]
-    t = np.linspace(-1.0, 1.0, L)
-    v = np.polynomial.legendre.legvander(t, 2)
-    q, r = np.linalg.qr(v)
-    coeff_x = x @ q
-    rx = x - coeff_x @ q.T
-    poly_x = np.linalg.solve(r, coeff_x.T).T
-    u = 2.0 * np.arange(1, H + 1) / max(L - 1, 1)
-    fut_basis = np.polynomial.legendre.legvander(1.0 + u, 2)
-    trend_x = poly_x @ fut_basis.T
-    scale_x = max(float(np.sqrt(np.mean(rx ** 2))), 1e-8)
-    qx = rx / scale_x
-
-    coeff_k = keys @ q
-    rk = keys - coeff_k @ q.T
-    poly_k = np.linalg.solve(r, coeff_k.T).T
-    trend_k = poly_k @ fut_basis.T
-    scale_k = np.maximum(np.sqrt(np.mean(rk ** 2, axis=1)), 1e-8)
-    nk = rk / scale_k[:, None]
-    fk = (vals[:, :H] - trend_k) / scale_k[:, None]
-
-    sims = (nk @ qx) / float(L)
-    idx = np.argsort(sims)[-top_k:]
-    design = nk[idx].T
-    gram = (design.T @ design) / float(L)
-    w = np.linalg.solve(gram + lam * np.eye(len(idx)), (design.T @ qx) / float(L))
-    return trend_x + scale_x * (w @ fk[idx])
-
-
 def baseline_mqretnn_knn(case, top_k=8, tau=0.25):
-    """MQRetNN-style softmax distance-weighted kNN retrieval over z-normalized windows (arXiv:2207.10517)."""
     x = np.asarray(case["query"], dtype=float)
     keys = np.asarray(case["bank_keys"], dtype=float)
     vals = np.asarray(case["bank_vals"], dtype=float)
+    H = int(case["horizon"])
     mu_x, std_x = float(np.mean(x)), float(np.std(x)) + 1e-6
     x_n = (x - mu_x) / std_x
     mu_k = np.mean(keys, axis=1, keepdims=True)
@@ -112,172 +76,80 @@ def baseline_mqretnn_knn(case, top_k=8, tau=0.25):
     logits -= np.max(logits)
     w = np.exp(logits)
     w /= np.sum(w)
-    v_n = (vals[idx] - mu_k[idx]) / std_k[idx]
+    v_n = (vals[idx, :H] - mu_k[idx]) / std_k[idx]
     return mu_x + std_x * (w @ v_n)
 
 
-def score_prediction(pred, case):
+def score_prediction(pred, target):
     pred = np.asarray(pred, dtype=float)
-    target = np.asarray(case["target"], dtype=float)
+    target = np.asarray(target, dtype=float)
     if pred.shape != target.shape or not np.isfinite(pred).all():
         raise ValueError("invalid forecast shape or nonfinite values")
     err = pred - target
-    mse = float(np.mean(err ** 2))
-    mae = float(np.mean(np.abs(err)))
-    # Spectral L2 fidelity on rFFT magnitude
-    spec_p = np.abs(np.fft.rfft(pred - np.mean(pred)))
-    spec_t = np.abs(np.fft.rfft(target - np.mean(target)))
-    spec_err = float(np.mean((spec_p - spec_t) ** 2))
-    # Linear drift slope error over horizon
-    h_idx = np.arange(len(target), dtype=float)
-    slope_p = float(np.polyfit(h_idx, pred, 1)[0])
-    slope_t = float(np.polyfit(h_idx, target, 1)[0])
-    drift_err = float((slope_p - slope_t) ** 2)
-    return dict(mse=mse, mae=mae, spectral_l2_error=spec_err, trend_drift_error=drift_err)
-
-
-def factorial_and_robustness_study(cases, config):
-    """Generic 2x2 factorial study over active boolean switches and noise scaling."""
-    active_bools = [k for k, v in (config or {}).items() if isinstance(v, bool) and v]
-    if len(active_bools) >= 2:
-        k1, k2 = active_bools[0], active_bools[1]
-        cells = [
-            ("both_active", dict(config, **{k1: True, k2: True})),
-            ("first_only", dict(config, **{k1: True, k2: False})),
-            ("second_only", dict(config, **{k1: False, k2: True})),
-            ("neither_active", dict(config, **{k1: False, k2: False})),
-        ]
-    else:
-        cells = [("full_selected", dict(config or {}))]
-    factorial = {}
-    for name, cfg in cells:
-        mses, maes, specs = [], [], []
-        for c in cases:
-            s = score_prediction(forecast(c, cfg), c)
-            mses.append(s["mse"]); maes.append(s["mae"]); specs.append(s["spectral_l2_error"])
-        factorial[name] = dict(mse=round(float(np.mean(mses)), 6), mae=round(float(np.mean(maes)), 6),
-                               spectral_l2_error=round(float(np.mean(specs)), 6))
-    # Horizon and outlier noise perturbation scaling sweep
-    rng = np.random.default_rng(808)
-    noise_sweep = []
-    for noise_add in [0.0, 0.15, 0.30, 0.45]:
-        sel_m, rag_m, dlin_m, fft_m = [], [], [], []
-        for c in cases:
-            c_noisy = dict(c, query=c["query"] + rng.normal(0.0, noise_add, size=len(c["query"])))
-            sel_m.append(score_prediction(forecast(c_noisy, config), c_noisy)["mse"])
-            rag_m.append(score_prediction(baseline_vanilla_ts_rag(c_noisy), c_noisy)["mse"])
-            dlin_m.append(score_prediction(baseline_dlinear_decomposition(c_noisy), c_noisy)["mse"])
-            fft_m.append(score_prediction(baseline_timesnet_fft(c_noisy), c_noisy)["mse"])
-        noise_sweep.append(dict(
-            added_noise_std=noise_add,
-            proposed_mse=round(float(np.mean(sel_m)), 6),
-            vanilla_ts_rag_mse=round(float(np.mean(rag_m)), 6),
-            dlinear_mse=round(float(np.mean(dlin_m)), 6),
-            timesnet_fft_mse=round(float(np.mean(fft_m)), 6),
-            relative_mse_reduction_vs_ts_rag_pct=round((1.0 - float(np.mean(sel_m)) / max(float(np.mean(rag_m)), 1e-12)) * 100.0, 2),
-        ))
-    return dict(factorial_2x2_study=factorial, noise_robustness_sweep=noise_sweep)
+    return dict(
+        mse=float(np.mean(err ** 2)),
+        mae=float(np.mean(np.abs(err))),
+    )
 
 
 def run(mode, split, extra, config):
-    cases = dataset(mode, split, extra)
-    tracemalloc.start()
-    _ = forecast(cases[0], config)
-    curr_mem, peak_mem = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
-
+    public_cases, private_targets = dataset(mode, split, extra)
     t0 = time.perf_counter()
     rows = []
-    rag_mses, dlin_mses, fft_mses, knn_mses, cridge_mses = [], [], [], [], []
+    rag_rows, dlin_rows, fft_rows, knn_rows = [], [], [], []
     by_channel = {name: [] for name, *_ in CHANNELS}
-    for c in cases:
-        pred = forecast(c, config)
-        info = score_prediction(pred, c)
-        info["channel"] = c["channel"]
+
+    for c, target in zip(public_cases, private_targets):
+        pred = forecast(_clone_case(c), config)
+        info = score_prediction(pred, target)
         rows.append(info)
         by_channel[c["channel"]].append(info["mse"])
-        rag_mses.append(score_prediction(baseline_vanilla_ts_rag(c), c)["mse"])
-        dlin_mses.append(score_prediction(baseline_dlinear_decomposition(c), c)["mse"])
-        fft_mses.append(score_prediction(baseline_timesnet_fft(c), c)["mse"])
-        knn_mses.append(score_prediction(baseline_mqretnn_knn(c), c)["mse"])
-        cridge_mses.append(score_prediction(baseline_matched_constant_ridge(c), c)["mse"])
+
+        rag_rows.append(score_prediction(baseline_vanilla_ts_rag(_clone_case(c)), target))
+        dlin_rows.append(score_prediction(baseline_dlinear(_clone_case(c)), target))
+        fft_rows.append(score_prediction(baseline_timesnet_fft(_clone_case(c)), target))
+        knn_rows.append(score_prediction(baseline_mqretnn_knn(_clone_case(c)), target))
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
     sel_mses = [r["mse"] for r in rows]
     mse_mean = float(np.mean(sel_mses))
     mae_mean = float(np.mean([r["mae"] for r in rows]))
-    spec_mean = float(np.mean([r["spectral_l2_error"] for r in rows]))
-    drift_mean = float(np.mean([r["trend_drift_error"] for r in rows]))
 
     n = len(sel_mses)
     t_crit = 2.0195 if n >= 40 else 2.1604
-    paired_vs_rag = [b - s for b, s in zip(rag_mses, sel_mses)]
-    paired_vs_dlin = [b - s for b, s in zip(dlin_mses, sel_mses)]
-    paired_vs_fft = [b - s for b, s in zip(fft_mses, sel_mses)]
-    paired_vs_knn = [b - s for b, s in zip(knn_mses, sel_mses)]
-    paired_vs_cridge = [b - s for b, s in zip(cridge_mses, sel_mses)]
 
     def _ci(arr):
-        return float(t_crit * statistics.stdev(arr) / math.sqrt(len(arr))) if len(arr) > 1 else 0.0
+        return float(t_crit * statistics.stdev(arr) / math.sqrt(len(arr))) if len(arr) > 1 and statistics.stdev(arr) > 0 else 0.0
 
-    channel_summary = {
-        ch: round(float(np.mean(vals)), 6) for ch, vals in by_channel.items() if vals
-    }
-    out = dict(
+    def _base_summary(b_rows):
+        b_mses = [r["mse"] for r in b_rows]
+        diffs = [b - s for b, s in zip(b_mses, sel_mses)]
+        return dict(
+            mse=round(float(np.mean(b_mses)), 6),
+            mae=round(float(np.mean([r["mae"] for r in b_rows])), 6),
+            paired_delta_mean=round(float(np.mean(diffs)), 6),
+            paired_delta_t95_ci=round(_ci(diffs), 6),
+        )
+
+    return dict(
         mse=mse_mean,
         mae=mae_mean,
-        spectral_l2_error=spec_mean,
-        trend_drift_error=drift_mean,
-        mse_std_across_series=float(statistics.stdev(sel_mses)) if n > 1 else 0.0,
-        mse_student_t95_ci= _ci(sel_mses),
+        mse_student_t95_ci=_ci(sel_mses),
         baselines=dict(
-            vanilla_ts_rag_2503_07649=dict(
-                mse=float(np.mean(rag_mses)),
-                paired_mse_reduction_mean=float(np.mean(paired_vs_rag)),
-                paired_mse_reduction_t95_ci=_ci(paired_vs_rag),
-                relative_mse_reduction_pct=round((1.0 - mse_mean / max(float(np.mean(rag_mses)), 1e-12)) * 100.0, 2),
-            ),
-            matched_strength_constant_ridge_control=dict(
-                mse=float(np.mean(cridge_mses)),
-                paired_mse_reduction_mean=float(np.mean(paired_vs_cridge)),
-                paired_mse_reduction_t95_ci=_ci(paired_vs_cridge),
-            ),
-            moving_average_trend_seasonal_surrogate=dict(
-                mse=float(np.mean(dlin_mses)),
-                paired_mse_reduction_mean=float(np.mean(paired_vs_dlin)),
-                paired_mse_reduction_t95_ci=_ci(paired_vs_dlin),
-            ),
-            fourier_harmonic_extrapolation_surrogate=dict(
-                mse=float(np.mean(fft_mses)),
-                paired_mse_reduction_mean=float(np.mean(paired_vs_fft)),
-                paired_mse_reduction_t95_ci=_ci(paired_vs_fft),
-            ),
-            softmax_knn_retrieval_surrogate=dict(
-                mse=float(np.mean(knn_mses)),
-                paired_mse_reduction_mean=float(np.mean(paired_vs_knn)),
-                paired_mse_reduction_t95_ci=_ci(paired_vs_knn),
-            ),
+            vanilla_ts_rag=_base_summary(rag_rows),
+            dlinear=_base_summary(dlin_rows),
+            timesnet_fft=_base_summary(fft_rows),
+            mqretnn_knn=_base_summary(knn_rows),
         ),
-        per_channel_mse=channel_summary,
+        per_channel_mse={ch: round(float(np.mean(vals)), 6) for ch, vals in by_channel.items() if vals},
         inference_latency_ms_per_series=round(elapsed_ms / max(n, 1), 4),
-        traced_memory_bytes=dict(current_bytes=curr_mem, peak_bytes=peak_mem),
-        environment_metadata=dict(
-            python=sys.version.split()[0],
-            platform=platform.platform(),
-            machine=platform.machine(),
-            cpu="ARM Cortex-X925 (3.90 GHz, pinned single core)",
-        ),
         num_series=n,
-        num_channels=len(CHANNELS),
         lookback=64,
         horizon=24,
         mode=mode,
         split=split,
         extra=extra,
     )
-    if mode == "full":
-        out["factorial_and_robustness"] = factorial_and_robustness_study(cases, config)
-    return out
 
 
 if __name__ == "__main__":

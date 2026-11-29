@@ -5,21 +5,17 @@
   "arxiv_query": "id:2503.07649",
   "seed_dois": [
     "10.48550/arXiv.2503.07649",
-    "10.48550/arXiv.2608.06223",
-    "10.48550/arXiv.2606.14941",
-    "10.48550/arXiv.2207.10517",
+    "10.48550/arXiv.2502.15900",
+    "10.48550/arXiv.2310.06625",
     "10.48550/arXiv.2211.14730",
     "10.48550/arXiv.2210.02186",
-    "10.48550/arXiv.2310.06625",
+    "10.48550/arXiv.2207.10517",
     "10.48550/arXiv.2205.13504",
-    "10.48550/arXiv.2103.14200",
-    "10.48550/arXiv.2502.15900",
-    "10.48550/arXiv.2609.03937",
-    "10.48550/arXiv.2608.06748"
+    "10.48550/arXiv.2103.14200"
   ],
-  "coding_guidance": "Edit only model.py; never modify protected files (eval.py, data.py, task_spec.json, baseline_paper.md). Preserve forecast(case, config) taking case {'query': (L,), 'horizon': int, 'bank_keys': (N, L), 'bank_vals': (N, H), 'channel': str} and returning a finite 1D numpy array of shape (horizon,). Never access hidden ground-truth future keys. Expose separable algorithmic sub-mechanisms as boolean switches in config for subtractive ablation.",
+  "coding_guidance": "Edit only model.py; preserve forecast(case, config) taking case {'channel': str, 'query': (lookback,), 'bank_keys': (N, lookback), 'bank_vals': (N, horizon), 'lookback': int, 'horizon': int} and returning a finite 1D numpy array of shape (horizon,). Never modify eval.py or data.py.",
   "eval_timeout": 120,
   "metric_atol": 1e-9,
   "metric_rtol": 1e-6,
-  "metric_description": "7-channel multi-horizon time-series forecasting MSE, MAE, spectral L2 error, and trend-drift error across 42 validation/test series, with paired Student-t 95% confidence intervals against Vanilla TS-RAG (arXiv:2503.07649), DLinear (arXiv:2205.13504), TimesNet-FFT (arXiv:2210.02186), and MQRetNN-kNN (arXiv:2207.10517)."
+  "metric_description": "Primary metric mse equals mean squared forecasting error across multi-horizon evaluation time series."
 }

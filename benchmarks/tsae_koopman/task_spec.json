@@ -1,23 +1,19 @@
 {
-  "title": "Temporal sparse autoencoders for sequential residual-stream representations",
+  "title": "Temporal sparse autoencoders for sequential representations",
   "primary_metric": "mse",
   "higher_is_better": false,
   "arxiv_query": "id:2511.05541",
   "seed_dois": [
     "10.48550/arXiv.2511.05541",
-    "10.48550/arXiv.2404.16014",
+    "10.48550/arXiv.2408.05147",
     "10.48550/arXiv.2407.14435",
     "10.48550/arXiv.2406.04093",
-    "10.48550/arXiv.2309.08600",
-    "10.48550/arXiv.2408.05147",
-    "10.48550/arXiv.2604.03919",
-    "10.48550/arXiv.2611.03420",
-    "10.48550/arXiv.2608.29057",
-    "10.48550/arXiv.1712.09707"
+    "10.48550/arXiv.2404.16014",
+    "10.48550/arXiv.2309.08600"
   ],
-  "coding_guidance": "Edit only model.py; never modify protected files (eval.py, data.py, task_spec.json, baseline_paper.md). Preserve run_tsae(bundle, config) taking bundle {'d_in': int, 'm_dict': int, 'D_init': (d_in, m_dict), 'train_sequences': list of (T, d_in) arrays, 'eval_cases': list of {'X_obs': (T, d_in)}} and returning {'D_est': (d_in, m_dict), 'K_est': (m_dict, m_dict), 'reconstructions': list of (T, d_in) arrays, 'latents': list of (T, m_dict) nonnegative sparse arrays}. Never access hidden evaluation ground-truth attributes. Expose separable algorithmic sub-mechanisms as boolean switches in config for subtractive ablation.",
+  "coding_guidance": "Edit only model.py; preserve run_tsae(bundle, config) taking bundle {'d_in': int, 'm_dict': int, 'D_init': (d_in, m_dict), 'train_sequences': list of (T, d_in) arrays, 'eval_sequences': list of (T, d_in) arrays} and returning {'D_est': (d_in, m_dict), 'reconstructions': list of (T, d_in) arrays, 'latents': list of (T, m_dict) nonnegative arrays}. Never modify eval.py or data.py.",
   "eval_timeout": 120,
   "metric_atol": 1e-9,
   "metric_rtol": 1e-6,
-  "metric_description": "Sequential residual-stream sparse autoencoder benchmark across 20 multi-domain text/code sequences (d_in=48, m_dict=192, plus dictionary width scaling m_dict in [128, 192, 320]), reporting composite mse, Fraction of Variance Explained (FVE), Precision/Recall/F1 support recovery, latent transition rollout MSE, downstream linear probe accuracy, and paired 95% confidence intervals against ReLU-ISTA SAE (2309.08600), TopK-SAE (2406.04093), Gated SAE (2404.16014), Laplacian T-SAE (2511.05541), and SKAE (2608.29057)."
+  "metric_description": "Primary metric mse = 0.45 * normalized_clean_mse + 0.35 * (1.0 - f1) + 0.20 * (1.0 - probe_accuracy) evaluated on held-out sequential representations."
 }

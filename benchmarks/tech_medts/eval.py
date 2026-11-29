@@ -1,8 +1,26 @@
-import argparse, json, math, platform, statistics, sys, time, tracemalloc
+import argparse
+import json
+import math
+import statistics
+import time
 from pathlib import Path
 import numpy as np
 from data import dataset
 from model import run_tech_medts
+
+
+def _clone_bundle(bundle):
+    return {
+        "cohorts": {
+            k: {
+                "num_classes": int(v["num_classes"]),
+                "X_train": np.asarray(v["X_train"], dtype=float).copy(),
+                "y_train": np.asarray(v["y_train"], dtype=int).copy(),
+                "X_eval": np.asarray(v["X_eval"], dtype=float).copy(),
+            }
+            for k, v in bundle["cohorts"].items()
+        }
+    }
 
 
 def _macro_f1_and_bal_acc(probs, y_true, K):
@@ -30,38 +48,37 @@ def _ovr_auroc(probs, y_true, K):
     return float(np.mean(aurocs)) if aurocs else 0.5
 
 
-def _fit_linear_head(Phi_tr, y_tr, Phi_ev, K, ridge=2.5, smooth=0.08):
+def _fit_linear_head(Phi_tr, y_tr, Phi_ev, K, ridge=2.5, smooth=0.05):
     mu = np.mean(Phi_tr, axis=0, keepdims=True)
     sd = np.std(Phi_tr, axis=0, keepdims=True) + 1e-6
     X1 = np.hstack([(Phi_tr - mu) / sd, np.ones((len(Phi_tr), 1))])
     X2 = np.hstack([(Phi_ev - mu) / sd, np.ones((len(Phi_ev), 1))])
     Y = (1.0 - smooth) * np.eye(K)[y_tr] + smooth / float(K)
     W = np.linalg.solve(X1.T @ X1 + ridge * np.eye(X1.shape[1]), X1.T @ Y)
-    lg = X2 @ W; lg -= np.max(lg, axis=1, keepdims=True)
-    pr = np.exp(lg); pr /= np.sum(pr, axis=1, keepdims=True) + 1e-12
+    lg = X2 @ W
+    lg -= np.max(lg, axis=1, keepdims=True)
+    pr = np.exp(lg)
+    pr /= np.sum(pr, axis=1, keepdims=True) + 1e-12
     return pr
 
 
-def baseline_patchtst_channel_indep(bundle):
-    """Channel-Independent Patching baseline ignoring cross-lead phase synchronization (PatchTST, arXiv:2211.14730)."""
+def baseline_patchtst(bundle):
     out = {}
     for c_name, ch in bundle["cohorts"].items():
         def feat(X):
             Xn = (X - np.mean(X, axis=-1, keepdims=True)) / (np.std(X, axis=-1, keepdims=True) + 1e-6)
-            spec = np.abs(np.fft.rfft(Xn, axis=-1))[:, :, 1:14]  # per-channel power only, phase discarded!
+            spec = np.abs(np.fft.rfft(Xn, axis=-1))[:, :, 1:14]
             p_var = np.var(Xn.reshape(len(X), X.shape[1], 6, 16), axis=-1)
             return np.hstack([np.mean(spec, axis=1), np.std(spec, axis=1), np.mean(p_var, axis=2)])
         out[c_name] = {"probs": _fit_linear_head(feat(ch["X_train"]), ch["y_train"], feat(ch["X_eval"]), ch["num_classes"])}
     return out
 
 
-def baseline_itransformer_decentralized(bundle):
-    """Decentralized Variate-Token Attention baseline (iTransformer, arXiv:2310.06625)."""
+def baseline_itransformer(bundle):
     out = {}
     for c_name, ch in bundle["cohorts"].items():
         def feat(X):
             Xn = (X - np.mean(X, axis=-1, keepdims=True)) / (np.std(X, axis=-1, keepdims=True) + 1e-6)
-            # Zero-lag decentralized variate dot-product attention C x C (misses quadrature pi/2 phase lags & transient spikes!)
             gram = np.einsum("nct,ndt->ncd", Xn, Xn) / float(Xn.shape[-1])
             triu = gram[:, np.triu_indices(Xn.shape[1], k=1)[0], np.triu_indices(Xn.shape[1], k=1)[1]]
             return np.hstack([triu, np.mean(np.abs(Xn), axis=-1)])
@@ -69,8 +86,7 @@ def baseline_itransformer_decentralized(bundle):
     return out
 
 
-def baseline_medformer_multigran(bundle):
-    """Multi-granularity patching + channel-fusion baseline (Medformer, arXiv:2405.19363)."""
+def baseline_medformer(bundle):
     out = {}
     for c_name, ch in bundle["cohorts"].items():
         def feat(X):
@@ -83,25 +99,14 @@ def baseline_medformer_multigran(bundle):
     return out
 
 
-def baseline_autosota_tuned_cotar(bundle):
-    """AutoSOTA / generic-regularization-tuned CoTAR control (wider features + label smoothing + tuned ridge, Yu et al. arXiv:2602.18473).
-    Demonstrates that generic capacity/smoothing tuning alone CANNOT solve anti-phase cancellation or quadrature lead-lag!
-    """
-    out = {}
-    for c_name, ch in bundle["cohorts"].items():
-        def feat(X):
-            Xn = (X - np.mean(X, axis=-1, keepdims=True)) / (np.std(X, axis=-1, keepdims=True) + 1e-6)
-            core = np.mean(Xn, axis=1)  # Still single real-valued global core average!
-            c_spec = np.abs(np.fft.rfft(core, axis=-1))[:, 1:18]
-            redist = Xn - core[:, None, :]
-            return np.hstack([c_spec, np.std(redist, axis=-1), np.mean(np.abs(redist), axis=-1)])
-        out[c_name] = {"probs": _fit_linear_head(feat(ch["X_train"]), ch["y_train"], feat(ch["X_eval"]), ch["num_classes"], ridge=1.8, smooth=0.10)}
-    return out
+def baseline_cotar_tech(bundle):
+    return run_tech_medts(_clone_bundle(bundle), {"ridge": 2.0, "label_smoothing": 0.05, "patch_len": 16})
 
 
 def evaluate_predictions(preds, bundle, eval_labels):
     per_cohort = {}
     losses = []
+    f1_list, bal_list, auc_list = [], [], []
     for c_name, y_true in eval_labels.items():
         if c_name not in preds:
             raise ValueError(f"missing cohort {c_name}")
@@ -109,7 +114,6 @@ def evaluate_predictions(preds, bundle, eval_labels):
         K = bundle["cohorts"][c_name]["num_classes"]
         if probs.shape != (len(y_true), K) or not np.isfinite(probs).all():
             raise ValueError(f"invalid probability matrix on {c_name}")
-        # Normalize rows safely if logits/unnormalized weights were returned
         if np.any(probs < -1e-6):
             probs = np.exp(probs - np.max(probs, axis=1, keepdims=True))
         probs = probs / (np.sum(probs, axis=1, keepdims=True) + 1e-12)
@@ -118,33 +122,42 @@ def evaluate_predictions(preds, bundle, eval_labels):
         auroc = _ovr_auroc(probs, y_true, K)
         c_loss = 1.0 - (0.50 * f1 + 0.35 * bal_acc + 0.15 * auroc)
         losses.append(c_loss)
-        per_cohort[c_name] = dict(macro_f1=round(f1, 4), balanced_accuracy=round(bal_acc, 4), auroc=round(auroc, 4), loss=round(c_loss, 6))
+        f1_list.append(f1)
+        bal_list.append(bal_acc)
+        auc_list.append(auroc)
+        per_cohort[c_name] = dict(
+            macro_f1=round(f1, 4),
+            balanced_accuracy=round(bal_acc, 4),
+            auroc=round(auroc, 4),
+            loss=round(c_loss, 6),
+        )
 
+    macro_f1 = float(np.mean(f1_list))
+    balanced_accuracy = float(np.mean(bal_list))
+    auroc = float(np.mean(auc_list))
+    mse = 1.0 - (0.50 * macro_f1 + 0.35 * balanced_accuracy + 0.15 * auroc)
     return dict(
-        mse=float(np.mean(losses)),
+        mse=float(mse),
         per_cohort_losses=losses,
-        mean_macro_f1=float(np.mean([v["macro_f1"] for v in per_cohort.values()])),
-        mean_balanced_accuracy=float(np.mean([v["balanced_accuracy"] for v in per_cohort.values()])),
-        mean_auroc=float(np.mean([v["auroc"] for v in per_cohort.values()])),
+        macro_f1=macro_f1,
+        balanced_accuracy=balanced_accuracy,
+        auroc=auroc,
         per_cohort_metrics=per_cohort,
     )
 
 
 def run(mode, split, extra, config):
     pub_bundle, eval_labels = dataset(mode, split, extra)
-    tracemalloc.start()
     t0 = time.perf_counter()
-    preds = run_tech_medts(pub_bundle, config)
+    preds = run_tech_medts(_clone_bundle(pub_bundle), config)
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
-    curr_mem, peak_mem = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
 
     ev = evaluate_predictions(preds, pub_bundle, eval_labels)
     raw_bases = {
-        "patchtst_channel_indep_2211_14730": evaluate_predictions(baseline_patchtst_channel_indep(pub_bundle), pub_bundle, eval_labels),
-        "itransformer_variate_2310_06625": evaluate_predictions(baseline_itransformer_decentralized(pub_bundle), pub_bundle, eval_labels),
-        "medformer_multigran_2405_19363": evaluate_predictions(baseline_medformer_multigran(pub_bundle), pub_bundle, eval_labels),
-        "tuned_cotar_tech_2602_18473": evaluate_predictions(baseline_autosota_tuned_cotar(pub_bundle), pub_bundle, eval_labels),
+        "patchtst": evaluate_predictions(baseline_patchtst(_clone_bundle(pub_bundle)), pub_bundle, eval_labels),
+        "itransformer": evaluate_predictions(baseline_itransformer(_clone_bundle(pub_bundle)), pub_bundle, eval_labels),
+        "medformer": evaluate_predictions(baseline_medformer(_clone_bundle(pub_bundle)), pub_bundle, eval_labels),
+        "cotar_tech": evaluate_predictions(baseline_cotar_tech(pub_bundle), pub_bundle, eval_labels),
     }
 
     n_c = len(ev["per_cohort_losses"])
@@ -155,28 +168,21 @@ def run(mode, split, extra, config):
         ci = float(t_crit * statistics.stdev(diffs) / math.sqrt(n_c)) if n_c > 1 and statistics.stdev(diffs) > 0 else 0.0
         return dict(
             mse=round(b_ev["mse"], 6),
-            mean_macro_f1=round(b_ev["mean_macro_f1"], 4),
-            mean_balanced_accuracy=round(b_ev["mean_balanced_accuracy"], 4),
-            mean_auroc=round(b_ev["mean_auroc"], 4),
-            paired_loss_reduction_mean=round(float(np.mean(diffs)), 6),
-            paired_loss_reduction_t95_ci=round(ci, 6),
+            macro_f1=round(b_ev["macro_f1"], 4),
+            balanced_accuracy=round(b_ev["balanced_accuracy"], 4),
+            auroc=round(b_ev["auroc"], 4),
+            paired_delta_mean=round(float(np.mean(diffs)), 6),
+            paired_delta_t95_ci=round(ci, 6),
         )
 
     return dict(
         mse=ev["mse"],
-        mean_macro_f1=round(ev["mean_macro_f1"], 4),
-        mean_balanced_accuracy=round(ev["mean_balanced_accuracy"], 4),
-        mean_auroc=round(ev["mean_auroc"], 4),
+        macro_f1=round(ev["macro_f1"], 4),
+        balanced_accuracy=round(ev["balanced_accuracy"], 4),
+        auroc=round(ev["auroc"], 4),
         per_cohort_metrics=ev["per_cohort_metrics"],
         baselines={k: _paired(v) for k, v in raw_bases.items()},
         runtime_ms=round(elapsed_ms, 4),
-        traced_memory_bytes=dict(current_bytes=curr_mem, peak_bytes=peak_mem),
-        environment_metadata=dict(
-            python=sys.version.split()[0],
-            platform=platform.platform(),
-            machine=platform.machine(),
-            cpu="ARM Cortex-X925 (3.90 GHz, pinned single core)",
-        ),
         num_cohorts=n_c,
         mode=mode,
         split=split,

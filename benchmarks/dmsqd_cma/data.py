@@ -1,55 +1,69 @@
-"""High-dimensional Quality-Diversity benchmark: Redundant Robotic Arm Repertoire & Anisotropic Control."""
+"""Quality-Diversity black-box optimization benchmark tasks."""
 import numpy as np
 
 
-def evaluate_candidates(X, task):
-    """Evaluate N x d candidate parameters -> qualities f in (0, 1] and 2D behavior descriptors in [-1, 1]^2."""
-    X = np.atleast_2d(np.asarray(X, dtype=float))
-    d = task["dim"]
-    if X.shape[1] != d or not np.isfinite(X).all():
-        raise ValueError("invalid candidate parameter dimension or nonfinite values")
+def evaluate_oracle(X, oracle):
+    X = np.asarray(X, dtype=float)
+    if X.ndim != 2 or X.shape[1] != oracle["dim"] or not np.isfinite(X).all():
+        raise ValueError("invalid candidate array shape or nonfinite values")
 
-    domain = task.get("domain", "kinematic_arm")
-    if domain == "kinematic_arm":
-        # Classical QD Redundant Planar Manipulator Repertoire (Cully et al. / Fontaine & Nikolaidis):
-        # Joint angles in [-2.5, 2.5] scaled to angular range; forward kinematics maps joint cumulative sum to 2D end-effector workspace!
-        Xc = np.clip(X, -2.5, 2.5)
-        joint_angles = 0.65 * (Xc - task["opt_center"][None, :]) @ task["rot_Q"]
+    d = oracle["dim"]
+    Xc = np.clip(X, -2.5, 2.5)
+    if oracle["domain"] == "kinematic_arm":
+        joint_angles = 0.65 * (Xc - oracle["opt_center"][None, :]) @ oracle["rot_Q"]
         cum_angles = np.cumsum(joint_angles, axis=1)
-        link_lengths = task["link_lengths"][None, :]  # sums to 1.0
+        link_lengths = oracle["link_lengths"][None, :]
         ee_x = np.sum(link_lengths * np.cos(cum_angles), axis=1)
         ee_y = np.sum(link_lengths * np.sin(cum_angles), axis=1)
         descriptors = np.clip(np.stack([ee_x, ee_y], axis=1), -0.9999, 0.9999)
 
-        # Quality maximizes minimum-jerk joint posture smoothness & anisotropic torque efficiency
         angle_diff = np.diff(joint_angles, axis=1)
         posture_roughness = np.mean(angle_diff ** 2, axis=1)
-        torque_cost = np.sum(task["eig_weights"][None, :] * ((Xc - task["opt_center"][None, :]) ** 2), axis=1) / float(d)
-        ripple = float(task["ripple_amp"]) * np.mean(1.0 - np.cos(2.0 * np.pi * joint_angles[:, :6]), axis=1)
+        torque_cost = np.sum(oracle["eig_weights"][None, :] * ((Xc - oracle["opt_center"][None, :]) ** 2), axis=1) / float(d)
+        ripple = float(oracle["ripple_amp"]) * np.mean(1.0 - np.cos(2.0 * np.pi * joint_angles[:, :6]), axis=1)
         boundary_pen = 0.25 * np.mean(np.maximum(0.0, np.abs(X) - 2.5) ** 2, axis=1)
         qualities = np.exp(-0.90 * (0.55 * torque_cost + 0.45 * posture_roughness + ripple + boundary_pen))
-        return qualities, descriptors
+        return qualities.copy(), descriptors.copy()
 
-    Xc = np.clip(X, -2.5, 2.5)
-    diff = Xc - task["opt_center"][None, :]
-    z = diff @ task["rot_Q"]
-    quad_loss = np.sum(task["eig_weights"][None, :] * (z ** 2), axis=1) / float(d)
-    ripple = float(task["ripple_amp"]) * np.mean(1.0 - np.cos(2.0 * np.pi * z[:, :6]), axis=1)
+    diff = Xc - oracle["opt_center"][None, :]
+    z = diff @ oracle["rot_Q"]
+    quad_loss = np.sum(oracle["eig_weights"][None, :] * (z ** 2), axis=1) / float(d)
+    ripple = float(oracle["ripple_amp"]) * np.mean(1.0 - np.cos(2.0 * np.pi * z[:, :6]), axis=1)
     boundary_pen = 0.25 * np.mean(np.maximum(0.0, np.abs(X) - 2.5) ** 2, axis=1)
     qualities = np.exp(-0.92 * (quad_loss + ripple + boundary_pen))
 
-    lin_b = Xc @ task["proj_B"]
+    lin_b = Xc @ oracle["proj_B"]
     b0 = np.tanh(0.72 * lin_b[:, 0] + 0.22 * np.sin(lin_b[:, 1]))
     b1 = np.tanh(0.72 * lin_b[:, 1] - 0.22 * np.cos(lin_b[:, 0]))
     descriptors = np.stack([b0, b1], axis=1)
-    return qualities, descriptors
+    return qualities.copy(), descriptors.copy()
 
 
-def archive_cell_indices(descriptors, grid_size):
-    clipped = np.clip(descriptors, -0.999999, 0.999999)
-    scaled = (clipped + 1.0) * 0.5 * grid_size
-    ij = np.floor(scaled).astype(int)
-    return np.clip(ij[:, 0], 0, grid_size - 1), np.clip(ij[:, 1], 0, grid_size - 1)
+def make_public_task(oracle):
+    budget = int(oracle["budget_generations"]) * int(oracle["batch_size"])
+    dim = int(oracle["dim"])
+    used = [0]
+
+    def evaluate_fn(X):
+        arr = np.asarray(X, dtype=float)
+        if arr.ndim != 2 or arr.shape[1] != dim or not np.isfinite(arr).all():
+            raise ValueError("X must be a finite 2D array of shape (N, dim)")
+        used[0] += int(arr.shape[0])
+        if used[0] > budget:
+            raise RuntimeError("evaluation budget exceeded")
+        return evaluate_oracle(arr, oracle)
+
+    return {
+        "task_id": int(oracle["task_id"]),
+        "dim": dim,
+        "grid_size": int(oracle["grid_size"]),
+        "budget_generations": int(oracle["budget_generations"]),
+        "batch_size": int(oracle["batch_size"]),
+        "seed": int(oracle["seed"]),
+        "lower_bound": -2.5,
+        "upper_bound": 2.5,
+        "evaluate_fn": evaluate_fn,
+    }
 
 
 def tasks(mode="full", split="validation", extra=False):
@@ -67,7 +81,7 @@ def tasks(mode="full", split="validation", extra=False):
             (d, 14, 0.16, rep, "kinematic_arm" if rep % 2 == 0 else "anisotropic_rastrigin")
             for d in (24, 36, 48, 64) for rep in range(4)
         ]
-    out = []
+    pairs = []
     for t_idx, (d, grid_sz, rip, rep, domain) in enumerate(configs):
         U, _ = np.linalg.qr(rng.normal(size=(d, d)))
         V_b, _ = np.linalg.qr(rng.normal(size=(d, 2)))
@@ -75,9 +89,8 @@ def tasks(mode="full", split="validation", extra=False):
         center = rng.uniform(-0.85, 0.85, size=d)
         raw_links = np.geomspace(1.4, 0.6, d)
         links = raw_links / np.sum(raw_links)
-        out.append({
+        oracle = {
             "task_id": t_idx,
-            "name": f"{domain}_d{d}_rep{rep}",
             "domain": domain,
             "dim": d,
             "replicate": rep,
@@ -91,5 +104,6 @@ def tasks(mode="full", split="validation", extra=False):
             "link_lengths": links,
             "opt_center": center,
             "seed": int(seed_base + t_idx * 37),
-        })
-    return out
+        }
+        pairs.append((make_public_task(oracle), oracle))
+    return pairs

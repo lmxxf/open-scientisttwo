@@ -5,18 +5,17 @@
   "arxiv_query": "id:2605.30813",
   "seed_dois": [
     "10.48550/arXiv.2605.30813",
-    "10.48550/arXiv.2609.40016",
+    "10.48550/arXiv.2402.01035",
     "10.48550/arXiv.2309.08715",
     "10.48550/arXiv.2306.16837",
     "10.48550/arXiv.2207.13870",
-    "10.48550/arXiv.1508.07909",
     "10.48550/arXiv.1808.06226",
-    "10.48550/arXiv.2402.01035",
+    "10.48550/arXiv.1508.07909",
     "10.1145/360825.360855"
   ],
-  "coding_guidance": "Edit only model.py; never modify protected files (eval.py, data.py, task_spec.json, baseline_paper.md). Preserve IncrementalBPE(vocab, rules, config), append(byte) returning the last token ID, tokens() returning all current prefix token IDs matching exact priority-ranked BPE at every byte prefix, and valid(t, n) checking predecessor acceptance. Expose separable algorithmic sub-mechanisms as boolean or mode switches in config for subtractive ablation.",
+  "coding_guidance": "Edit only model.py; preserve IncrementalBPE(vocab, rules, config), append(byte) returning the last token ID of the updated prefix, and tokens() returning the exact priority-ranked BPE token ID sequence for every byte prefix. Public helper structures SuffixAutomaton and SufSucTree are available in public_api.py. Never modify eval.py, data.py, or public_api.py.",
   "eval_timeout": 120,
   "metric_atol": 0.0,
   "metric_rtol": 0.5,
-  "metric_description": "Randomized interleaved paired streaming latency (ms per 10KB) with Student-t 95% confidence intervals, predicate microbenchmark, multi-scale deep-forest sweep (R in [72, 512], D in [4, 36]) with 100% prefix equivalence verification, and comparison against Component-Weighted Centroid Search (arXiv:2609.40016) and Jiang & Gong (arXiv:2605.30813)."
+  "metric_description": "Primary metric mse equals median streaming tokenization latency in milliseconds per 10 KB subject to 100% exact prefix-level token equivalence."
 }

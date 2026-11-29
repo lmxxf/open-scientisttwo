@@ -1,24 +1,19 @@
 {
-  "title": "Hard-constrained neural network optimization with projection layers",
+  "title": "Hard-constrained neural network projection layers",
   "primary_metric": "mse",
   "higher_is_better": false,
   "arxiv_query": "id:2508.10480",
   "seed_dois": [
     "10.48550/arXiv.2508.10480",
-    "10.48550/arXiv.2410.06324",
     "10.48550/arXiv.2104.12225",
-    "10.48550/arXiv.1703.00443",
     "10.48550/arXiv.1910.12430",
-    "10.48550/arXiv.1711.08013",
     "10.48550/arXiv.1810.13400",
-    "10.48550/arXiv.1902.00724",
-    "10.48550/arXiv.2212.02748",
-    "10.48550/arXiv.2102.04626",
-    "10.48550/arXiv.2601.06244"
+    "10.48550/arXiv.1711.08013",
+    "10.48550/arXiv.1703.00443"
   ],
-  "coding_guidance": "Edit only model.py; never modify protected files (eval.py, data.py, task_spec.json, baseline_paper.md). Preserve solve(problem, config) taking problem dict {'Q': (d, d), 'q': (d,), 'M': (m, d), 'b': (m,), 'lower': (d,), 'upper': (d,), 'alpha': float, 'domain': str} and returning a finite 1D numpy vector y of shape (d,) minimizing 0.5*y.T@Q@y + q.T@y + alpha*sum(sin(y)) subject to M@y = b and lower <= y <= upper. Expose separable algorithmic sub-mechanisms as boolean switches in config for subtractive ablation.",
+  "coding_guidance": "Edit only model.py; preserve solve(problem, config) taking problem dict {'Q': (d, d), 'q': (d,), 'M': (m, d), 'b': (m,), 'lower': (d,), 'upper': (d,), 'alpha': float, 'domain': str} and returning a finite 1D numpy array y of shape (d,). Never modify eval.py or data.py.",
   "eval_timeout": 120,
   "metric_atol": 0.0,
   "metric_rtol": 0.5,
-  "metric_description": "Multi-domain hard-constrained projection benchmark (DC-OPF power dispatch, robotic manipulator wrench equilibrium, and multi-commodity conservation flow, d in [36, 72, 108, 144] plus scaling up to d=256), reporting composite mse = rs_mean + 50*cv_max + 0.05*solve_time_ms, relative suboptimality rs_mean, constraint violation cv_max, primal-dual KKT residual, solve_time_ms, and paired 95% confidence intervals against Cached Douglas-Rachford (Pinet, arXiv:2508.10480) and Sequential Quadratic ADMM (OSQP, arXiv:1711.08013)."
+  "metric_description": "Primary metric mse = rs_mean + 50.0 * cv_max + 0.05 * solve_time_ms (plus 1000.0 * cv_max when cv_max > 1e-2), combining mean relative objective suboptimality, maximum constraint violation, and mean per-instance solve latency in milliseconds."
 }

@@ -1,15 +1,29 @@
-import argparse, json, math, platform, statistics, sys, time, tracemalloc
+import argparse
+import json
+import math
+import statistics
+import time
 from pathlib import Path
 import numpy as np
 from data import dataset
 from model import run_tsae
 
 
+def _clone_public_bundle(bundle):
+    return {
+        "d_in": int(bundle["d_in"]),
+        "m_dict": int(bundle["m_dict"]),
+        "D_init": np.asarray(bundle["D_init"], dtype=float).copy(),
+        "train_sequences": [np.asarray(x, dtype=float).copy() for x in bundle["train_sequences"]],
+        "eval_sequences": [np.asarray(x, dtype=float).copy() for x in bundle["eval_sequences"]],
+    }
+
+
 def _lip_step(D, extra_curv=0.0):
     return 0.92 / (float(np.linalg.norm(D, ord=2) ** 2) + extra_curv + 1e-6)
 
 
-def _refine_dict_matched(D_init, train_seqs, lam=0.15, steps=4):
+def _refine_dict(D_init, train_seqs, lam=0.15, steps=4):
     D = np.asarray(D_init, dtype=float).copy()
     D /= np.linalg.norm(D, axis=0, keepdims=True) + 1e-12
     for _ in range(steps):
@@ -27,30 +41,24 @@ def _refine_dict_matched(D_init, train_seqs, lam=0.15, steps=4):
     return D
 
 
-def baseline_framewise_ista(bundle, refine_dict=False):
-    """Token-independent ReLU-ISTA SAE (Cunningham et al., arXiv:2309.08600)."""
-    D = _refine_dict_matched(bundle["D_init"], bundle["train_sequences"]) if refine_dict else np.asarray(bundle["D_init"], dtype=float).copy()
-    D /= np.linalg.norm(D, axis=0, keepdims=True) + 1e-12
+def baseline_relu_ista(bundle):
+    D = _refine_dict(bundle["D_init"], bundle["train_sequences"])
     st = _lip_step(D)
     recons, lats = [], []
-    for c in bundle["eval_cases"]:
-        X = np.asarray(c["X_obs"], dtype=float)
+    for X in bundle["eval_sequences"]:
         Z = np.maximum(0.0, X @ D) * 0.25
         for _ in range(20):
             Z = np.maximum(0.0, Z - st * ((Z @ D.T - X) @ D) - st * 0.16)
-        recons.append(Z @ D.T); lats.append(Z)
-    return dict(D_est=D, K_est=np.eye(bundle["m_dict"]), reconstructions=recons, latents=lats)
+        recons.append(Z @ D.T)
+        lats.append(Z)
+    return dict(D_est=D, reconstructions=recons, latents=lats)
 
 
-def baseline_topk_sae(bundle, refine_dict=True):
-    """Framewise TopK Sparse Autoencoder (Gao et al., arXiv:2406.04093)."""
-    D = _refine_dict_matched(bundle["D_init"], bundle["train_sequences"]) if refine_dict else np.asarray(bundle["D_init"], dtype=float).copy()
-    D /= np.linalg.norm(D, axis=0, keepdims=True) + 1e-12
+def baseline_topk_sae(bundle, k=8):
+    D = _refine_dict(bundle["D_init"], bundle["train_sequences"])
     st = _lip_step(D)
-    k = bundle["k_active"] + 1
     recons, lats = [], []
-    for c in bundle["eval_cases"]:
-        X = np.asarray(c["X_obs"], dtype=float)
+    for X in bundle["eval_sequences"]:
         Z = np.maximum(0.0, X @ D) * 0.25
         for _ in range(20):
             Z = np.maximum(0.0, Z - st * ((Z @ D.T - X) @ D))
@@ -59,19 +67,16 @@ def baseline_topk_sae(bundle, refine_dict=True):
             rows = np.arange(len(Z))[:, None]
             out[rows, idx] = Z[rows, idx]
             Z = out
-        recons.append(Z @ D.T); lats.append(Z)
-    return dict(D_est=D, K_est=np.eye(bundle["m_dict"]), reconstructions=recons, latents=lats)
+        recons.append(Z @ D.T)
+        lats.append(Z)
+    return dict(D_est=D, reconstructions=recons, latents=lats)
 
 
-def baseline_gated_sae(bundle, refine_dict=True):
-    """Gated / JumpReLU Sparse Autoencoder decoupling support gate from magnitude (Rajamanoharan et al., arXiv:2404.16014 / 2407.14435)."""
-    D = _refine_dict_matched(bundle["D_init"], bundle["train_sequences"]) if refine_dict else np.asarray(bundle["D_init"], dtype=float).copy()
-    D /= np.linalg.norm(D, axis=0, keepdims=True) + 1e-12
+def baseline_gated_sae(bundle, k=8):
+    D = _refine_dict(bundle["D_init"], bundle["train_sequences"])
     st = _lip_step(D)
-    k = bundle["k_active"] + 1
     recons, lats = [], []
-    for c in bundle["eval_cases"]:
-        X = np.asarray(c["X_obs"], dtype=float)
+    for X in bundle["eval_sequences"]:
         pre = X @ D
         gate_idx = np.argpartition(pre, -k, axis=1)[:, -k:]
         mask = np.zeros_like(pre)
@@ -79,96 +84,57 @@ def baseline_gated_sae(bundle, refine_dict=True):
         Z = np.maximum(0.0, pre) * mask * 0.25
         for _ in range(18):
             Z = np.maximum(0.0, Z - st * ((Z @ D.T - X) @ D)) * mask
-        recons.append(Z @ D.T); lats.append(Z)
-    return dict(D_est=D, K_est=np.eye(bundle["m_dict"]), reconstructions=recons, latents=lats)
+        recons.append(Z @ D.T)
+        lats.append(Z)
+    return dict(D_est=D, reconstructions=recons, latents=lats)
 
 
-def baseline_laplacian_tsae(bundle, refine_dict=True):
-    """First-Order Temporal Laplacian / Contrastive T-SAE (Bhalla et al., arXiv:2511.05541)."""
-    D = _refine_dict_matched(bundle["D_init"], bundle["train_sequences"]) if refine_dict else np.asarray(bundle["D_init"], dtype=float).copy()
-    D /= np.linalg.norm(D, axis=0, keepdims=True) + 1e-12
-    st = _lip_step(D, extra_curv=1.0)
-    recons, lats = [], []
-    for c in bundle["eval_cases"]:
-        X = np.asarray(c["X_obs"], dtype=float)
-        Z = np.maximum(0.0, X @ D) * 0.25
-        for _ in range(20):
-            grad = (Z @ D.T - X) @ D
-            lap = np.zeros_like(Z)
-            lap[1:-1] = 2.0 * Z[1:-1] - Z[:-2] - Z[2:]
-            lap[0] = Z[0] - Z[1]; lap[-1] = Z[-1] - Z[-2]
-            Z = np.maximum(0.0, Z - st * (grad + 0.25 * lap) - st * 0.14)
-        recons.append(Z @ D.T); lats.append(Z)
-    return dict(D_est=D, K_est=np.eye(bundle["m_dict"]), reconstructions=recons, latents=lats)
+def baseline_laplacian_tsae(bundle):
+    return run_tsae(
+        _clone_public_bundle(bundle),
+        {"l1_penalty": 0.12, "temporal_smoothness": 0.12, "ista_iterations": 24, "dict_steps": 4},
+    )
 
 
-def baseline_skae(bundle):
-    """Ungated Global Sparse Koopman Autoencoder without regime-switch gating (SKAE, arXiv:2608.29057 / 1712.09707)."""
-    D = _refine_dict_matched(bundle["D_init"], bundle["train_sequences"])
-    m = bundle["m_dict"]
-    st = _lip_step(D)
-    Z_tr = []
-    for X in bundle["train_sequences"]:
-        Z = np.maximum(0.0, X @ D) * 0.25
-        for _ in range(14):
-            Z = np.maximum(0.0, Z - st * ((Z @ D.T - X) @ D) - st * 0.15)
-        Z_tr.append(Z)
-    G0 = sum(z[:-1].T @ z[:-1] for z in Z_tr) + 4.0 * np.eye(m)
-    G1 = sum(z[1:].T @ z[:-1] for z in Z_tr) + 3.2 * np.eye(m)
-    K_est = np.linalg.solve(G0.T, G1.T).T
-    k_norm = float(np.linalg.norm(K_est, ord=2))
-    if k_norm > 0.98:
-        K_est *= 0.98 / k_norm
-    st_dyn = _lip_step(D, extra_curv=1.2)
-    recons, lats = [], []
-    for c in bundle["eval_cases"]:
-        X = np.asarray(c["X_obs"], dtype=float)
-        Z = np.maximum(0.0, X @ D) * 0.25
-        for _ in range(18):
-            grad = (Z @ D.T - X) @ D
-            dyn = np.zeros_like(Z)
-            dyn[1:] += (Z[1:] - Z[:-1] @ K_est.T)
-            dyn[:-1] += (Z[:-1] @ K_est.T - Z[1:]) @ K_est
-            Z = np.maximum(0.0, Z - st_dyn * (grad + 0.22 * dyn) - st_dyn * 0.14)
-        recons.append(Z @ D.T); lats.append(Z)
-    return dict(D_est=D, K_est=K_est, reconstructions=recons, latents=lats)
-
-
-def evaluate_solution(sol, bundle):
+def evaluate_solution(sol, public_bundle, private_oracle):
     D_est = np.asarray(sol["D_est"], dtype=float)
-    K_est = np.asarray(sol["K_est"], dtype=float)
-    D_true = np.asarray(bundle["D_true"], dtype=float)
+    D_true = np.asarray(private_oracle["D_true"], dtype=float)
     d_in, m_dict = D_true.shape
-    if D_est.shape != (d_in, m_dict) or K_est.shape != (m_dict, m_dict):
-        raise ValueError("invalid D_est or K_est shape")
-    if not (np.isfinite(D_est).all() and np.isfinite(K_est).all()):
-        raise ValueError("nonfinite D_est or K_est")
+    if D_est.shape != (d_in, m_dict) or not np.isfinite(D_est).all():
+        raise ValueError("invalid or nonfinite D_est")
+
+    recons = sol["reconstructions"]
+    lats = sol["latents"]
+    oracles = private_oracle["eval_oracles"]
+    if len(recons) != len(oracles) or len(lats) != len(oracles):
+        raise ValueError("mismatched evaluation sequence count")
 
     D_n = D_est / (np.linalg.norm(D_est, axis=0, keepdims=True) + 1e-12)
     cos_mat = np.abs(D_true.T @ D_n)
     dict_cosine = float(np.mean(np.max(cos_mat, axis=1)))
-    # One-to-one greedy bipartite matching for faithful support recovery alignment
     perm = np.argmax(cos_mat, axis=1)
 
-    recon_mses, fves, prec_scores, rec_scores, f1_scores = [], [], [], [], []
-    koop_mses, l0_counts, sp_viols, switch_contrasts = [], [], [], []
+    recon_mses, norm_mses, fves = [], [], []
+    prec_scores, rec_scores, f1_scores = [], [], []
+    l0_counts = []
     probe_X, probe_y = [], []
 
-    target_l0 = bundle["k_active"] + 1.5
-    for case, X_rec, Z_hat in zip(bundle["eval_cases"], sol["reconstructions"], sol["latents"]):
+    for orc, X_rec, Z_hat in zip(oracles, recons, lats):
         X_rec = np.asarray(X_rec, dtype=float)
         Z_hat = np.asarray(Z_hat, dtype=float)
-        X_clean = np.asarray(case["X_clean"], dtype=float)
-        Z_true = np.asarray(case["Z_true"], dtype=float)
+        X_clean = np.asarray(orc["X_clean"], dtype=float)
+        Z_true = np.asarray(orc["Z_true"], dtype=float)
         if X_rec.shape != X_clean.shape or Z_hat.shape != Z_true.shape:
-            raise ValueError("invalid reconstruction or latent trajectory shape")
+            raise ValueError("invalid reconstruction or latent shape")
         if not (np.isfinite(X_rec).all() and np.isfinite(Z_hat).all()):
             raise ValueError("nonfinite reconstruction or latent values")
 
         r_mse = float(np.mean((X_rec - X_clean) ** 2))
-        recon_mses.append(r_mse)
         var_clean = float(np.var(X_clean)) + 1e-12
-        fves.append(max(0.0, 1.0 - r_mse / var_clean))
+        n_mse = r_mse / var_clean
+        recon_mses.append(r_mse)
+        norm_mses.append(n_mse)
+        fves.append(max(0.0, 1.0 - n_mse))
 
         Z_aligned = Z_hat[:, perm]
         true_sup = Z_true > 0.08
@@ -179,186 +145,99 @@ def evaluate_solution(sol, bundle):
         prec = tp / max(tp + fp, 1.0)
         rec = tp / max(tp + fn, 1.0)
         f1 = (2.0 * tp) / max(2.0 * tp + fp + fn, 1.0)
-        prec_scores.append(prec); rec_scores.append(rec); f1_scores.append(f1)
+        prec_scores.append(prec)
+        rec_scores.append(rec)
+        f1_scores.append(f1)
 
-        X_next_pred = (Z_hat[:-1] @ K_est.T) @ D_est.T
-        koop_mses.append(float(np.mean((X_next_pred - X_clean[1:]) ** 2)))
-
-        l0 = float(np.mean(np.sum(Z_hat > 1e-3, axis=1)))
-        l0_counts.append(l0)
-        sp_viols.append(max(0.0, (l0 - target_l0) / target_l0))
-
-        sw = int(case.get("switch_step", len(Z_hat) // 2))
-        diffs = np.linalg.norm(Z_hat[1:] - Z_hat[:-1], axis=1)
-        within_mask = np.ones(len(diffs), dtype=bool)
-        if 1 <= sw <= len(diffs):
-            within_mask[sw - 1] = False
-            boundary_jump = float(diffs[sw - 1])
-            within_drift = float(np.mean(diffs[within_mask])) + 1e-8
-            switch_contrasts.append(boundary_jump / within_drift)
+        l0_counts.append(float(np.mean(np.sum(Z_hat > 1e-3, axis=1))))
         probe_X.append(Z_hat)
-        probe_y.append(np.asarray(case["domain_labels"], dtype=int))
+        probe_y.append(np.asarray(orc["domain_labels"], dtype=int))
 
-    # Downstream 4-way text-domain linear probe (train on first half of eval_cases, test on second half)
     half = max(1, len(probe_X) // 2)
-    Z_tr_p = np.vstack(probe_X[:half]); y_tr_p = np.concatenate(probe_y[:half])
-    Z_te_p = np.vstack(probe_X[half:]); y_te_p = np.concatenate(probe_y[half:])
+    Z_tr_p = np.vstack(probe_X[:half])
+    y_tr_p = np.concatenate(probe_y[:half])
+    Z_te_p = np.vstack(probe_X[half:])
+    y_te_p = np.concatenate(probe_y[half:])
     Y_oh = np.eye(4)[y_tr_p]
     W_probe = np.linalg.solve(Z_tr_p.T @ Z_tr_p + 1.0 * np.eye(m_dict), Z_tr_p.T @ Y_oh)
     probe_acc = float(np.mean(np.argmax(Z_te_p @ W_probe, axis=1) == y_te_p))
 
-    per_seq_mse = [
-        r + 0.35 * (1.0 - f) + 0.25 * k + 0.15 * sv
-        for r, f, k, sv in zip(recon_mses, f1_scores, koop_mses, sp_viols)
+    normalized_clean_mse = float(np.mean(norm_mses))
+    f1_mean = float(np.mean(f1_scores))
+    score = 0.45 * normalized_clean_mse + 0.35 * (1.0 - f1_mean) + 0.20 * (1.0 - probe_acc)
+
+    per_seq_loss = [
+        0.45 * nm + 0.35 * (1.0 - f_i) + 0.20 * (1.0 - probe_acc)
+        for nm, f_i in zip(norm_mses, f1_scores)
     ]
     return dict(
-        mse=float(np.mean(per_seq_mse)),
-        per_sequence_composite=per_seq_mse,
+        mse=float(score),
+        per_sequence_loss=per_seq_loss,
         clean_recon_mse=float(np.mean(recon_mses)),
-        fraction_variance_explained=float(np.mean(fves)),
-        feature_support_precision=float(np.mean(prec_scores)),
-        feature_support_recall=float(np.mean(rec_scores)),
-        feature_support_f1=float(np.mean(f1_scores)),
-        koopman_rollout_mse=float(np.mean(koop_mses)),
+        normalized_clean_mse=normalized_clean_mse,
+        fve=float(np.mean(fves)),
+        precision=float(np.mean(prec_scores)),
+        recall=float(np.mean(rec_scores)),
+        f1=f1_mean,
+        probe_accuracy=probe_acc,
         dictionary_mean_max_cosine=dict_cosine,
-        regime_switch_selectivity_ratio=float(np.mean(switch_contrasts)) if switch_contrasts else 1.0,
-        downstream_domain_probe_acc=probe_acc,
         mean_active_l0=float(np.mean(l0_counts)),
-        sparsity_violation=float(np.mean(sp_viols)),
     )
 
 
-def composite_weight_sensitivity(ev_sel, base_dict):
-    """Verify ranking invariance across 4 distinct composite metric weightings (including unweighted sum)."""
-    schemes = {
-        "default_weights": (1.0, 0.35, 0.25, 0.15),
-        "recon_f1_only": (1.0, 0.50, 0.0, 0.15),
-        "equal_weights": (1.0, 1.0, 1.0, 1.0),
-        "dynamics_heavy": (1.0, 0.25, 0.60, 0.15),
-    }
-    report = {}
-    for s_name, (wr, wf, wk, ws) in schemes.items():
-        sel_val = wr * ev_sel["clean_recon_mse"] + wf * (1.0 - ev_sel["feature_support_f1"]) + wk * ev_sel["koopman_rollout_mse"] + ws * ev_sel["sparsity_violation"]
-        b_vals = {
-            b_k: round(wr * b_v["clean_recon_mse"] + wf * (1.0 - b_v["feature_support_f1"]) + wk * b_v["koopman_rollout_mse"] + ws * b_v["sparsity_violation"], 6)
-            for b_k, b_v in base_dict.items()
-        }
-        report[s_name] = dict(selected=round(sel_val, 6), beats_all_baselines=all(sel_val < v for v in b_vals.values()), baselines=b_vals)
-    return report
-
-
-def factorial_and_width_scaling(bundle, config, split, extra):
-    active_bools = [k for k, v in (config or {}).items() if isinstance(v, bool) and v]
-    if len(active_bools) >= 2:
-        k1, k2 = active_bools[0], active_bools[1]
-        cells = [
-            ("both_active", dict(config, **{k1: True, k2: True})),
-            ("first_only", dict(config, **{k1: True, k2: False})),
-            ("second_only", dict(config, **{k1: False, k2: True})),
-            ("neither_active", dict(config, **{k1: False, k2: False})),
-        ]
-    else:
-        cells = [("full_selected", dict(config or {}))]
-    factorial = {}
-    for name, cfg in cells:
-        ev = evaluate_solution(run_tsae(bundle, cfg), bundle)
-        factorial[name] = dict(
-            composite_mse=round(ev["mse"], 6),
-            clean_recon_mse=round(ev["clean_recon_mse"], 6),
-            fve=round(ev["fraction_variance_explained"], 4),
-            feature_support_f1=round(ev["feature_support_f1"], 4),
-            koopman_rollout_mse=round(ev["koopman_rollout_mse"], 6),
-        )
-    width_sweep = []
-    for m_w in (128, 192, 320):
-        b_w = dataset("subset", split, extra, m_override=m_w)
-        t0 = time.perf_counter()
-        sol_w = run_tsae(b_w, config)
-        dt_ms = (time.perf_counter() - t0) * 1000.0
-        ev_w = evaluate_solution(sol_w, b_w)
-        ev_top_w = evaluate_solution(baseline_topk_sae(b_w), b_w)
-        width_sweep.append(dict(
-            m_dict=m_w,
-            runtime_ms=round(dt_ms, 2),
-            selected_mse=round(ev_w["mse"], 6),
-            selected_fve=round(ev_w["fraction_variance_explained"], 4),
-            selected_f1=round(ev_w["feature_support_f1"], 4),
-            topk_baseline_mse=round(ev_top_w["mse"], 6),
-        ))
-    return dict(factorial_2x2_study=factorial, dictionary_width_scaling=width_sweep)
+def _baseline_summary(base_ev, sel_ev):
+    diffs = [b - s for b, s in zip(base_ev["per_sequence_loss"], sel_ev["per_sequence_loss"])]
+    n = len(diffs)
+    t_crit = 2.0930 if n == 20 else 2.5706
+    ci = float(t_crit * statistics.stdev(diffs) / math.sqrt(n)) if n > 1 and statistics.stdev(diffs) > 0 else 0.0
+    return dict(
+        mse=round(base_ev["mse"], 6),
+        clean_recon_mse=round(base_ev["clean_recon_mse"], 6),
+        normalized_clean_mse=round(base_ev["normalized_clean_mse"], 6),
+        fve=round(base_ev["fve"], 4),
+        precision=round(base_ev["precision"], 4),
+        recall=round(base_ev["recall"], 4),
+        f1=round(base_ev["f1"], 4),
+        probe_accuracy=round(base_ev["probe_accuracy"], 4),
+        paired_delta_mean=round(float(np.mean(diffs)), 6),
+        paired_delta_t95_ci=round(ci, 6),
+    )
 
 
 def run(mode, split, extra, config):
-    bundle = dataset(mode, split, extra)
-    tracemalloc.start()
+    public_bundle, private_oracle = dataset(mode, split, extra)
     t0 = time.perf_counter()
-    sol = run_tsae(bundle, config)
+    sol = run_tsae(_clone_public_bundle(public_bundle), config)
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
-    curr_mem, peak_mem = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
 
-    ev = evaluate_solution(sol, bundle)
+    ev = evaluate_solution(sol, public_bundle, private_oracle)
     raw_bases = {
-        "framewise_ista_2309_08600": evaluate_solution(baseline_framewise_ista(bundle), bundle),
-        "topk_sae_2406_04093": evaluate_solution(baseline_topk_sae(bundle), bundle),
-        "gated_sae_2404_16014": evaluate_solution(baseline_gated_sae(bundle), bundle),
-        "laplacian_tsae_2511_05541": evaluate_solution(baseline_laplacian_tsae(bundle), bundle),
-        "skae_ungated_2608_29057": evaluate_solution(baseline_skae(bundle), bundle),
+        "relu_ista": evaluate_solution(baseline_relu_ista(_clone_public_bundle(public_bundle)), public_bundle, private_oracle),
+        "topk_sae": evaluate_solution(baseline_topk_sae(_clone_public_bundle(public_bundle)), public_bundle, private_oracle),
+        "gated_sae": evaluate_solution(baseline_gated_sae(_clone_public_bundle(public_bundle)), public_bundle, private_oracle),
+        "laplacian_tsae": evaluate_solution(baseline_laplacian_tsae(public_bundle), public_bundle, private_oracle),
     }
 
-    n = len(ev["per_sequence_composite"])
-    t_crit = 2.0930 if n == 20 else 2.5706
-
-    def _paired(base_ev):
-        diffs = [b - s for b, s in zip(base_ev["per_sequence_composite"], ev["per_sequence_composite"])]
-        ci = float(t_crit * statistics.stdev(diffs) / math.sqrt(len(diffs))) if len(diffs) > 1 and statistics.stdev(diffs) > 0 else 0.0
-        return dict(
-            mse=round(base_ev["mse"], 6),
-            clean_recon_mse=round(base_ev["clean_recon_mse"], 6),
-            fve=round(base_ev["fraction_variance_explained"], 4),
-            feature_support_precision=round(base_ev["feature_support_precision"], 4),
-            feature_support_recall=round(base_ev["feature_support_recall"], 4),
-            feature_support_f1=round(base_ev["feature_support_f1"], 4),
-            koopman_rollout_mse=round(base_ev["koopman_rollout_mse"], 6),
-            downstream_domain_probe_acc=round(base_ev["downstream_domain_probe_acc"], 4),
-            paired_improvement_mean=round(float(np.mean(diffs)), 6),
-            paired_improvement_t95_ci=round(ci, 6),
-        )
-
-    out = dict(
+    return dict(
         mse=ev["mse"],
         clean_recon_mse=ev["clean_recon_mse"],
-        fraction_variance_explained=ev["fraction_variance_explained"],
-        feature_support_precision=ev["feature_support_precision"],
-        feature_support_recall=ev["feature_support_recall"],
-        feature_support_f1=ev["feature_support_f1"],
-        koopman_rollout_mse=ev["koopman_rollout_mse"],
+        normalized_clean_mse=ev["normalized_clean_mse"],
+        fve=ev["fve"],
+        precision=ev["precision"],
+        recall=ev["recall"],
+        f1=ev["f1"],
+        probe_accuracy=ev["probe_accuracy"],
         dictionary_mean_max_cosine=ev["dictionary_mean_max_cosine"],
-        regime_switch_selectivity_ratio=ev["regime_switch_selectivity_ratio"],
-        downstream_domain_probe_acc=ev["downstream_domain_probe_acc"],
         mean_active_l0=ev["mean_active_l0"],
-        sparsity_violation=ev["sparsity_violation"],
-        baselines={k: _paired(v) for k, v in raw_bases.items()},
-        composite_weight_sensitivity=composite_weight_sensitivity(ev, raw_bases),
+        baselines={k: _baseline_summary(v, ev) for k, v in raw_bases.items()},
         runtime_ms=round(elapsed_ms, 4),
-        traced_memory_bytes=dict(current_bytes=curr_mem, peak_bytes=peak_mem),
-        environment_metadata=dict(
-            python=sys.version.split()[0],
-            platform=platform.platform(),
-            machine=platform.machine(),
-            cpu="ARM Cortex-X925 (3.90 GHz, pinned single core)",
-        ),
-        num_sequences=n,
-        d_in=bundle["d_in"],
-        m_dict=bundle["m_dict"],
-        k_active=bundle["k_active"],
+        num_sequences=len(public_bundle["eval_sequences"]),
+        d_in=public_bundle["d_in"],
+        m_dict=public_bundle["m_dict"],
         mode=mode,
         split=split,
         extra=extra,
     )
-    if mode == "full":
-        out["factorial_and_scaling"] = factorial_and_width_scaling(bundle, config, split, extra)
-    return out
 
 
 if __name__ == "__main__":
