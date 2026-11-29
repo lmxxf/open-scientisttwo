@@ -6,7 +6,7 @@ from .spec import load_spec
 
 def hashes(root):
     return {name: hashlib.sha256((Path(root)/name).read_bytes()).hexdigest()
-            for name in ('eval.py', 'data.py', 'task_spec.json') if (Path(root)/name).exists()}
+            for name in ('eval.py', 'data.py', 'public_api.py', 'task_spec.json') if (Path(root)/name).exists()}
 
 
 def protect(root, expected):
@@ -153,7 +153,8 @@ def reference(doi):
     return res
 
 
-def verify_claims(root, manifest, manuscript):
+def verify_claims(root, manifest, manuscript, eval_files=None):
+    import shutil, tempfile
     records = json.loads(Path(manifest).read_text())
     text = Path(manuscript).read_text()
     for claim in records:
@@ -165,7 +166,17 @@ def verify_claims(root, manifest, manuscript):
                 raise ValueError('snapshot file changed')
         spec = load_spec(candidate)
         metric = claim.get('metric', spec['primary_metric'])
-        actual = evaluate(candidate, claim['mode'], claim['split'], claim['extra'], claim.get('eval_timeout'))
+        if (candidate/'eval.py').exists() or not eval_files:
+            actual = evaluate(candidate, claim['mode'], claim['split'], claim['extra'], claim.get('eval_timeout'))
+        else:
+            with tempfile.TemporaryDirectory(prefix='ost-vault-') as vdir:
+                vp = Path(vdir)
+                for fname, raw in eval_files.items():
+                    (vp/fname).write_bytes(raw)
+                for f in candidate.iterdir():
+                    if f.is_file() and f.name not in eval_files:
+                        shutil.copy2(f, vp/f.name)
+                actual = evaluate(vp, claim['mode'], claim['split'], claim['extra'], claim.get('eval_timeout'))
         expected = claim.get('value', claim.get(metric))
         if not math.isclose(actual[metric], expected, abs_tol=spec['metric_atol'], rel_tol=spec['metric_rtol']):
             raise ValueError('I1 score mismatch')

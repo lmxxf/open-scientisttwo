@@ -42,12 +42,26 @@ class Pipeline:
             raise ValueError('invalid stage budget')
         if not 0 <= peer_rounds <= 2:
             raise ValueError('peer rounds must be 0..2')
+
+        # Blind physical isolation: keep eval.py and data.py strictly in parent memory, never in agent workspace!
         self.root.mkdir(parents=True, exist_ok=True)
-        for name in ('eval.py', 'data.py', 'model.py', 'baseline_paper.md'):
+        for name in ('model.py', 'baseline_paper.md'):
             shutil.copy2(self.source/name, self.root/name)
+        if (self.source/'public_api.py').exists():
+            shutil.copy2(self.source/'public_api.py', self.root/'public_api.py')
         save(self.root/'task_spec.json', self.spec)
         shutil.copy2(Path(__file__).resolve().parent/'AGENTS.md', self.root/'AGENTS.md')
-        self.lock = hashes(self.root)
+
+        self._vault_files = {
+            'eval.py': (self.source/'eval.py').read_bytes(),
+            'data.py': (self.source/'data.py').read_bytes(),
+            'task_spec.json': (self.root/'task_spec.json').read_bytes(),
+        }
+        if (self.source/'public_api.py').exists():
+            self._vault_files['public_api.py'] = (self.source/'public_api.py').read_bytes()
+
+        self.workspace_lock = hashes(self.root)
+        self.lock = {k: hashlib.sha256(v).hexdigest() for k, v in self._vault_files.items()}
         self.runner = CodexRunner(self.root, self.guard, backend=backend, custom=custom, model=model, timeout=timeout, reasoning_effort=reasoning_effort)
         self.claims, self.history, self.successes = [], [], []
         self.snapshots = {}
@@ -58,7 +72,9 @@ class Pipeline:
         subprocess.run(['git', '-c', 'user.name=Research', '-c', 'user.email=research@example.invalid', 'commit', '-qm', 'Immutable task baseline'], cwd=self.root, check=True)
 
     def guard(self):
-        protect(self.root, self.lock)
+        if any((self.root/forbidden).exists() for forbidden in ('eval.py', 'data.py')):
+            raise RuntimeError('I2 blind isolation violated: evaluator/data appeared in workspace')
+        protect(self.root, self.workspace_lock)
         for name, digest in self.snapshots.items():
             folder = self.root/name
             current = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in folder.iterdir() if f.is_file()}
@@ -73,16 +89,26 @@ class Pipeline:
         self.guard()
         folder = self.root/'snapshots'/label
         folder.mkdir(parents=True, exist_ok=False)
-        for name in ('eval.py', 'data.py', 'model.py', 'task_spec.json'):
+        for name in ('model.py', 'task_spec.json'):
             shutil.copy2(self.root/name, folder/name)
+        if (self.root/'public_api.py').exists():
+            shutil.copy2(self.root/'public_api.py', folder/'public_api.py')
         save(folder/'config.json', config)
-        protect(folder, self.lock)
-        try:
-            result = evaluate(folder, mode, split, extra)
-        except Exception as exc:
-            save(self.root/(label+'_failure.json'), dict(type=type(exc).__name__, message=str(exc), mode=mode, split=split))
-            raise
-        protect(folder, self.lock)
+
+        with tempfile.TemporaryDirectory(prefix='ost-vault-') as vdir:
+            vp = Path(vdir)
+            for fname, raw in self._vault_files.items():
+                (vp/fname).write_bytes(raw)
+            shutil.copy2(folder/'model.py', vp/'model.py')
+            shutil.copy2(folder/'config.json', vp/'config.json')
+            protect(vp, self.lock)
+            try:
+                result = evaluate(vp, mode, split, extra)
+            except Exception as exc:
+                save(self.root/(label+'_failure.json'), dict(type=type(exc).__name__, message=str(exc), mode=mode, split=split))
+                raise
+            protect(vp, self.lock)
+
         rel = str(folder.relative_to(self.root))
         self.snapshots[rel] = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in folder.iterdir() if f.is_file()}
         self.claims.append(dict(label=label, snapshot=rel, model_sha256=self.snapshots[rel]['model.py'],
@@ -105,7 +131,7 @@ class Pipeline:
         except TypeError:
             return lookup(query)
 
-    def _expand_dois_from_xml(self, xml_text, dois, max_total=18):
+    def _expand_dois_from_xml(self, xml_text, dois, max_total=16):
         import xml.etree.ElementTree as ET, re
         ns = {'a': 'http://www.w3.org/2005/Atom'}
         seen = {d.casefold() for d in dois}
@@ -128,12 +154,12 @@ class Pipeline:
     def code(self, label, idea, parent='baseline_source'):
         self.restore(parent)
         subprocess.run(['git', 'checkout', '-B', label], cwd=self.root, check=True, capture_output=True)
-        self.agent('Coding Agent', self.spec['coding_guidance'] + ' Implement the candidate mechanism and honor its configuration. Expose each separable sub-mechanism as an explicit config toggle (defaulting to the proposed best setting) and ensure every active toggle provides a genuine algorithmic contribution rather than cosmetic bloat. When an ablation toggle disables a sub-mechanism or stops early, return the resulting finite candidate output for evaluator scoring rather than raising convergence errors. Do not alter protected files. Idea: '+str(idea))
+        self.agent('Coding Agent', self.spec['coding_guidance'] + ' Implement the proposed mechanism and honor its configuration. Expose each separable sub-mechanism as an explicit config toggle (defaulting to the active setting) and return finite outputs when toggles disable components during ablation. Idea: '+str(idea))
         if (self.root/'model.py').read_bytes() == (self.root/'snapshots'/parent/'model.py').read_bytes():
             raise ValueError('coder made no source change')
 
     def _check_integrity_if_initialized(self):
-        if hasattr(self, 'lock') and hasattr(self, 'snapshots'):
+        if hasattr(self, 'workspace_lock') and hasattr(self, 'snapshots'):
             self.guard()
 
     def _safe_trial_snapshot(self, snap_label, config, mode):
@@ -191,25 +217,16 @@ class Pipeline:
         self.successes.append(dict(label=label, snapshot=snapshot, config=config, value=current[1]))
 
     def refine(self, label, value, mode):
-        proposal = self.agent('Engineering refiner', f'Edit ONLY model.py to address {self.feedback}. Do not inspect evaluator/data. Current config {value[0]}. Return {{"config":{{...}}}}.')
+        proposal = self.agent('Engineering refiner', f'Edit ONLY model.py to address {self.feedback}. Current config {value[0]}. Return {{"config":{{...}}}}.')
         return proposal['config'], self.snapshot(label+'_eng'+str(len(self.claims)), proposal['config'], mode)
 
     def draft(self, note=''):
         self.restore(self.best['snapshot'])
         response = self.agent('Writer', 'Read baseline_paper.md, task_spec.json, model.py, all *_metrics.json, related_work.xml and references.json. '
-            'Write a comprehensive, standalone, camera-ready ICLR academic research paper in English ("We propose...", "Our theoretical analysis establishes...", "Our experiments evaluate...") with formal mathematical theorems/propositions and proofs in $...$ or $$...$$ (prefer standard ASCII LaTeX macros such as \\top, \\forall, \\exists, \\le, \\ge, \\in), explicit algorithm pseudocode blocks in ```text ... ```, explicit space/time complexity bounds, and thorough empirical analysis. '
-            'CRITICAL STANDALONE PAPER STYLE: Write strictly as a polished, standalone ICLR conference paper presenting ONLY the final proposed method, its self-contained theoretical guarantees, and controlled scientific experiments. '
-            '1) NEVER mention internal workspace filenames, pipeline roles, config flag names, raw snake_case dictionary keys (e.g., "module_a_on", "variant_b_off"), SHA-256 hashes, or artifact paths in the paper prose or table cells (strictly forbid writing "snapshots/pruned", "*_metrics.json", "final_test_metrics.json", "related_work.xml", "references.json", "baseline_paper.md", "task_spec.json", "mse alias", "the evaluator", "the recorded condition", "the supplied abstract", or "disabled in the evaluated configuration"). Always translate experimental conditions into human-readable English labels and present ONLY the active mechanisms of the final selected method. '
-            '2) NEVER narrate the automated development search history or rejected candidate trials in the paper prose or tables (strictly forbid mentioning "initial candidate", "seed0", "evolved0", "seed1", "evolved1", "Development candidate I", "screening validation", "subset screening", "rebuttal0", "sens_0", "additional validation generation", or "trajectory manifest"). '
-            '3) Do NOT write any Appendix section, historical trajectory table, duplicate References block inside Related Work, or "Not measured / inapplicable" disclaimers. '
-            '4) STRUCTURAL REQUIREMENTS FOR TOP STANFORD ICLR REVIEW SCORE (across Claims_Support, Experimental_Soundness, Writing_Clarity, Prior_Work_Context, Question_Importance, Originality, Value_to_Community): '
-            '   - CALIBRATED CLAIMS & ZERO OVERCLAIMING (Claims_Support +1): In Title, Abstract, and Introduction, anchor claims precisely to the evaluated mathematical problem class, domain suites, and asymptotic guarantees; never claim universal SOTA on unmeasured hardware or external modalities, while confidently highlighting the exact structural advance, isolated ablation gains, and statistical significance. '
-            '   - DEEP FORMAL PRIOR-WORK DIFFERENTIATION (Prior_Work_Context +1): In Related Work, organize ALL works in references.json by technical paradigm using their full abstracts, provide explicit mathematical/algorithmic differentiation against the closest competing methods (contrasting exact update operators, structural assumptions, scalability bottlenecks, and failure modes), and include a concise Markdown comparison table contrasting closest prior methods vs. our method across mathematical formulation, asymptotic time/memory complexity, and guarantees. '
-            '   - NON-TRIVIAL COUPLED THEORY WITHOUT TEXTBOOK PADDING (Originality +1): In Methodology, focus on 2-3 genuinely non-trivial structural theorems/propositions directly characterizing our coupled algorithmic mechanism (e.g., exact structural equivalence/reduction, explicit approximation/perturbation error bounds, convergence rate, or complexity trade-off). Inline elementary linear-algebra facts (such as ridge positive-definiteness or Laplacian PSD) inside proofs rather than inflating trivial textbook identities into standalone Theorems. Include 1-2 explicit algorithm pseudocode blocks in ```text ... ``` (`Algorithm 1`, `Algorithm 2`) and justify default hyperparameter choices analytically or structurally. '
-            '   - COMPLETE REPRODUCIBILITY, ABLATIONS & SENSITIVITY ANALYSIS (Experimental_Soundness +1 & Value_to_Community +1): Begin Experiments with a dedicated "Benchmark Suites, Baselines, and Reproducibility Protocol" subsection specifying exact task suites, sample sizes, dimensionalities, baseline hyperparameter parity, hardware/single-core timing methodology, and held-out split isolation. Present clean Markdown tables (at most 6-7 columns per table) covering main benchmark comparisons (' + self.spec.get('metric_description', '') + ') with paired 95% confidence intervals, component subtraction + factorial ablations, multi-scale stress sweeps, and hyperparameter sensitivity tables (whenever sensitivity *_metrics.json snapshots exist). Reserve scope caveats and scalability frontiers strictly for the Limitations section. '
-            'Only evidence-backed contributions; ensure 100% alignment between equations/hyperparameters in Methodology and snapshots/' + str(self.best["snapshot"]) + '/model.py and config.json. Return JSON with nonempty strings: '
-            'title, abstract, introduction, related_work, methodology, experiments, limitations. '
-            f'Read snapshots/{self.best["snapshot"]}/config.json for selected parameters. '+note)
+            'Write a complete, standalone academic research paper in English presenting the final selected method, its mathematical formulation and theoretical properties (in $...$ or $$...$$ using standard ASCII LaTeX macros), algorithm pseudocode (in ```text ... ```), space/time complexity analysis, related work grounded in references.json, empirical evaluation (' + self.spec.get('metric_description', '') + '), component ablations, and honest limitations. '
+            'Use clean mathematical and scientific terminology throughout rather than internal workspace file paths, role names, or development-branch identifiers, and do not narrate rejected search history or write duplicate References/Appendix blocks inside sections. '
+            'Ensure every equation, theorem, algorithm step, and hyperparameter in Methodology faithfully matches snapshots/' + str(self.best["snapshot"]) + '/model.py and snapshots/' + str(self.best["snapshot"]) + '/config.json. '
+            'Return JSON with nonempty strings: title, abstract, introduction, related_work, methodology, experiments, limitations. ' + note)
         write_manuscript(self.root, response, self.claims, self.refs, self.spec)
         save(self.root/'claims.json', self.claims)
 
@@ -226,7 +243,7 @@ class Pipeline:
         dois = list(self.spec['seed_dois'])
         if not self.fast:
             try:
-                q_plan = self.agent('Review retrieval planner', 'Read baseline_paper.md. Return {"queries":["simple arXiv keyword query 1","simple arXiv keyword query 2"]} without nested parentheses to retrieve closest prior art and strong recent baselines.')
+                q_plan = self.agent('Review retrieval planner', 'Read baseline_paper.md. Return {"queries":["simple arXiv keyword query 1","simple arXiv keyword query 2"]} without nested parentheses to retrieve relevant prior literature.')
                 raw_qs = q_plan.get('queries') or ([q_plan['query']] if q_plan.get('query') else [])
                 for q_str in raw_qs[:2]:
                     if isinstance(q_str, str) and q_str.strip():
@@ -242,8 +259,8 @@ class Pipeline:
                 if doi.casefold() in seed_set:
                     raise
         save(self.root/'references.json', self.refs)
-        ideas = self.agent('Seed Generator and Novelty Checker', 'Read related_work.xml and references.json. '
-            f'For {self.spec["title"]}, propose {self.K+2} distinct evidence-grounded algorithmic improvements. '
+        ideas = self.agent('Seed Generator and Novelty Checker', 'Read baseline_paper.md, model.py, related_work.xml and references.json. '
+            f'For {self.spec["title"]}, propose {self.K+2} distinct evidence-grounded algorithmic improvements addressing the identified limitations: {limitations}. '
             'Return {"ideas":[{"config":{},"novelty":0,"rationale":"..."},...]}')['ideas']
         if len(ideas) < self.K+2:
             raise ValueError('insufficient initial seeds')
@@ -251,7 +268,6 @@ class Pipeline:
         self.base_subset = self.snapshot('baseline_subset', self.baseline_config, 'subset')
         self.base_full = self.snapshot('baseline_full', self.baseline_config)
         self.event(1, seed_queue=json.loads(json.dumps(ideas)))
-        # Initial seed, then one unconsumed seed plus one evolved idea each round.
         if ideas:
             self.trial('initial', ideas.pop(0))
         for k in range(self.K):
@@ -293,7 +309,7 @@ class Pipeline:
                 break
         if _last_ab_err is not None:
             raise RuntimeError(f'ablation execution failed: {_last_ab_err}')
-        critique = self.agent('Ablation Critic', f'Metric={self.spec["primary_metric"]}, higher_is_better={self.spec["higher_is_better"]}. Best {self.best}; ablations {ablations}. Return {{"refine":true|false,"config":{{...}}}} using ONLY concrete boolean/numeric parameter values (never write descriptive placeholder strings like "retain setting" inside numeric config fields).')
+        critique = self.agent('Ablation Critic', f'Metric={self.spec["primary_metric"]}, higher_is_better={self.spec["higher_is_better"]}. Best {self.best}; ablations {ablations}. Return {{"refine":true|false,"config":{{...}}}} using ONLY concrete boolean/numeric parameter values.')
         if critique['refine'] and self.ablation_refinement:
             self.restore(self.best['snapshot'])
             base_cfg = dict(self.best.get('config', {}))
@@ -308,9 +324,6 @@ class Pipeline:
                 score = None
             if score is not None and better(score, self.best['value'], self.spec, equal=True):
                 self.best = dict(config=base_cfg, value=score, label='pruned', snapshot='pruned')
-                # Iterative Pareto Pruning: re-plan and re-run subtraction ablations around pruned;
-                # if removing any single remaining component improves or matches validation score,
-                # automatically promote that cleaner subtraction config as the new pruned!
                 for _prune_round in range(2):
                     self.restore(self.best['snapshot'])
                     cur_snap = self.best['snapshot']
@@ -349,64 +362,26 @@ class Pipeline:
                     else:
                         break
         self.event(4, best=self.best, ablations=ablations)
-        # Stage 4.5: Method-grounded prior-art expansion so Related Work covers closest neighbors of the selected mechanism.
-        if not self.fast:
-            try:
-                self.restore(self.best['snapshot'])
-                m_plan = self.agent('Method Literature Planner',
-                    f'Read baseline_paper.md, snapshots/{self.best["snapshot"]}/model.py, and references.json. '
-                    'Propose up to 3 complementary arXiv keyword search queries (simple keywords without nested parentheses) '
-                    'targeting (1) recent strong variants of the core task baselines, (2) closest prior works sharing any mathematical/algorithmic '
-                    'sub-mechanism in model.py, and (3) scalability/theoretical analyses in this subfield. Return {"queries":["...","..."]}.')
-                cur_dois = [r['doi'] for r in self.refs]
-                before_n = len(cur_dois)
-                for mq in (m_plan.get('queries') or [])[:3]:
-                    if isinstance(mq, str) and mq.strip():
-                        self._expand_dois_from_xml(self._lookup_xml(mq.strip(), max_results=5), cur_dois, max_total=18)
-                raw_cand_refs = []
-                for new_doi in cur_dois[before_n:]:
-                    try:
-                        raw_cand_refs.append(reference(new_doi))
-                    except Exception:
-                        pass
-                if raw_cand_refs:
-                    keep = self.agent('Literature Relevance Filter',
-                        f'Read baseline_paper.md and snapshots/{self.best["snapshot"]}/model.py. '
-                        f'Candidate retrieved papers: {[{"doi": r["doi"], "title": r["title"], "abstract": r.get("abstract", "")[:400]} for r in raw_cand_refs]}. '
-                        'Select ONLY the DOIs that are genuinely and directly relevant to this exact task or mathematical mechanism (strictly discard tangential/unrelated domain hits). '
-                        'Return {"keep_dois": ["10.48550/arXiv...."]}.')
-                    keep_set = {str(x).casefold() for x in (keep.get('keep_dois') or [])}
-                    for r_cand in raw_cand_refs:
-                        if r_cand['doi'].casefold() in keep_set:
-                            self.refs.append(r_cand)
-                save(self.root/'references.json', self.refs)
-            except Exception:
-                pass
         self.draft()
         for i in range(self.peer_rounds):
             review = self.agent('Peer Reviewer',
                 f'Read manuscript.md, snapshots/{self.best["snapshot"]}/config.json, and references.json. '
-                'Act as an uncompromising ICLR Area Chair & Stanford Agentic Reviewer auditing all 7 rubric dimensions '
-                '(Claims_Support, Experimental_Soundness, Writing_Clarity, Prior_Work_Context, Question_Importance, Originality, Value_to_Community). '
-                'Identify: (1) any overclaiming beyond evaluated tasks/scales or textbook identities inflated into major theorems, '
-                '(2) any missing formal comparison against closest prior works in references.json, '
-                '(3) any notation/formula ambiguities or missing baseline parity clarifications, and '
-                '(4) 2 to 4 single-factor hyperparameter sensitivity perturbations (e.g. 0.5x and 2.0x on key continuous weights/penalties/stepsizes in config.json) '
-                'to empirically prove robustness. '
-                'Return {"score":number,"experiment":"...","critique":"...","sensitivity_configs":[{"name":"...","config":{...}}]}. Score 1-10 strictly.')
+                'Provide a rigorous academic peer review examining claim-evidence support, mathematical correctness, prior-work contextualization, experimental design, and hyperparameter sensitivity. '
+                'If empirical robustness checks are needed, propose up to 3 single-parameter perturbation configs over supported keys in config.json. '
+                'Return {"score":number,"experiment":"...","critique":"...","sensitivity_configs":[{"name":"...","config":{...}}]}. Score 1-10.')
             if not 1 <= review['score'] <= 10:
                 raise ValueError('review score')
             self.event(5, review=review)
             if review['score'] >= 9:
                 break
-            self.agent('Rebuttal Planner and Coder', f'Read manuscript.md. Execute the benchmark extra validation workload and hyperparameter sensitivity study to address: {review["experiment"]} | {review.get("critique", "")}. '
-                       'Return {"hypothesis":"..."}; no model changes or test inspection.')
+            self.agent('Rebuttal Planner and Coder', f'Read manuscript.md. Plan how to address the peer review using the extra validation workload and sensitivity runs: {review["experiment"]} | {review.get("critique", "")}. '
+                       'Return {"hypothesis":"..."}; no model changes.')
             self.restore(self.best['snapshot'])
             self.snapshot(f'rebuttal{i}', self.best['config'], extra=True)
             sens_records = []
             if not self.fast:
                 base_sel_cfg = dict(self.best.get('config', {}))
-                for s_idx, s_item in enumerate((review.get('sensitivity_configs') or [])[:4]):
+                for s_idx, s_item in enumerate((review.get('sensitivity_configs') or [])[:3]):
                     if not isinstance(s_item, dict) or not isinstance(s_item.get('config'), dict):
                         continue
                     cand_s_cfg = dict(base_sel_cfg)
@@ -424,30 +399,28 @@ class Pipeline:
                         self._check_integrity_if_initialized()
                 if sens_records:
                     save(self.root/f'sensitivity_summary_{i}.json', sens_records)
-            self.draft('Address ALL Peer Reviewer critiques thoroughly (' + str(review.get('critique', '')) + '): integrate the extra stress validation workload, include a dedicated Hyperparameter Sensitivity Analysis table from sensitivity_summary_*.json / sens_*_metrics.json (using clean mathematical parameter labels, never raw sens_0 names), tighten claim scope, and sharpen formal differentiation against closest prior works.')
+            self.draft('Address the peer review critiques (' + str(review.get('critique', '')) + ') and incorporate the new validation and sensitivity results cleanly.')
         # Table 5 motivates one peer round by default: a second can overfit review feedback.
         self.restore(self.best['snapshot'])
         self.snapshot('final_test', self.best['config'], split='test')
-        self.draft('Final held-out test split is now measured (never used for model selection); integrate the held-out test results including paired baseline comparisons, 95% confidence intervals, multi-scale stress scaling tables, and hyperparameter sensitivity tables cleanly into the empirical analysis while keeping claims strictly calibrated.')
-        meta = self.agent('Meta Reviewer', f'Read manuscript.md and snapshots/{self.best["snapshot"]}/config.json. Verify that: (1) methodology 100% matches snapshots/{self.best["snapshot"]}/model.py and config.json with non-trivial coupled theorems rather than inflated textbook lemmas, (2) ALL references in references.json are substantively contrasted with formal differentiation against closest neighbors, (3) claims are tightly calibrated to evaluated domains with complete reproducibility & sensitivity reporting, and (4) the paper reads as a clean standalone ICLR article without development-history narration or internal artifact names (no seed0/evolved0/rebuttal0/sens_0 labels in prose/tables). Do NOT ask to alter selected config values, add trajectory tables in prose, or add self-deprecating disclaimers in the abstract. Return {{"revise":true|false,"reason":"..."}}.')
+        self.draft('Incorporate the held-out test split results (never used for model selection) into the empirical evaluation.')
+        meta = self.agent('Meta Reviewer', f'Read manuscript.md and snapshots/{self.best["snapshot"]}/config.json. Check whether methodology matches snapshots/{self.best["snapshot"]}/model.py and config.json, references in references.json are discussed, and the paper reads as a coherent standalone research article without internal artifact names. Do not ask to alter selected config values. Return {{"revise":true|false,"reason":"..."}}.')
         if meta['revise']:
             self.draft(meta['reason'])
         self.guard()
-        count = verify_claims(self.root, self.root/'claims.json', self.root/'manuscript.md')
+        count = verify_claims(self.root, self.root/'claims.json', self.root/'manuscript.md', eval_files=self._vault_files)
         from .audits import verify_references
         verified = verify_references(self.root/'manuscript.md')
         i4_prompt = (f'Read manuscript.md and ONLY snapshots/{self.best["snapshot"]}/model.py and its config.json as selected source. '
-                     f'Selected configuration {self.best}. Audit TWO strict criteria: '
-                     f'(1) Method-Code Alignment: manuscript.md faithfully describes ONLY the algorithm, formulas, and active mechanisms actually executed by model.py under config.json (do NOT fail alignment over unused dead keys in config.json if manuscript.md makes no unimplemented claims); '
-                     f'(2) Mathematical Proof & Counterexample Check: test every Theorem, Proposition, and Lemma in manuscript.md against small concrete edge cases (e.g. dimension 1-2, zero/collinear inputs, and exact clipping/capping/regularization/safeguard branches implemented in model.py) to verify there is NO mathematical counterexample or omitted precondition! '
-                     f'Return {{"aligned":true|false,"evidence":"..."}} (set aligned=false if either code-formula mismatch OR any theorem counterexample/omitted safeguard precondition is found).')
+                     f'Selected configuration {self.best}. Verify that manuscript.md accurately describes ONLY the algorithm, equations, mathematical statements, and active mechanisms actually executed by model.py under config.json without contradiction or unimplemented claims. '
+                     f'Return {{"aligned":true|false,"evidence":"..."}}.')
         alignment = self.agent('Method-Code Auditor', i4_prompt)
-        for _i4_try in range(4):
+        for _i4_try in range(3):
             if alignment['aligned']:
                 break
-            self.draft('CRITICAL I4 METHOD-CODE & PROOF COUNTEREXAMPLE FIX: Fix all discrepancies and theorem counterexamples/omitted safeguard preconditions identified here so every mathematical statement and equation in manuscript.md holds rigorously for the exact executed code path (including any clipping/capping/regularization branches) in snapshots/' + str(self.best["snapshot"]) + '/model.py: ' + str(alignment.get('evidence', '')))
+            self.draft('Fix method-code or mathematical discrepancies so manuscript.md matches the executed logic of snapshots/' + str(self.best["snapshot"]) + '/model.py under config.json: ' + str(alignment.get('evidence', '')))
             self.guard()
-            count = verify_claims(self.root, self.root/'claims.json', self.root/'manuscript.md')
+            count = verify_claims(self.root, self.root/'claims.json', self.root/'manuscript.md', eval_files=self._vault_files)
             verified = verify_references(self.root/'manuscript.md')
             alignment = self.agent('Method-Code Auditor', i4_prompt)
         report = dict(I1=dict(pass_=True, claims=count), I2=dict(pass_=True, hashes=self.lock),
@@ -499,6 +472,7 @@ def main():
         raise
     finally:
         shutil.copytree(scratch, a.output, ignore=shutil.ignore_patterns('.git', '__pycache__'))
+        shutil.rmtree(scratch, ignore_errors=True)
 
 if __name__ == '__main__':
     main()

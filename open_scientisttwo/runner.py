@@ -41,12 +41,36 @@ def extract(text):
             brace = candidate.find('{')
             if brace != -1:
                 try:
-                    obj, _ = decoder.raw_decode(candidate, brace)
+                    obj, _ = decoder.raw_decode(candidate[brace:])
                     if isinstance(obj, dict):
                         return obj
                 except json.JSONDecodeError:
                     pass
     return json.loads(_fix_latex_escapes(text))
+
+
+_FORBIDDEN_CMD_RE = re.compile(
+    r'(?:^|[\s\'"=/])(?:\.\.(?:/|$)|/home/|benchmarks/|open-scientisttwo|ost-vault-|eval\.py\b|data\.py\b)'
+)
+
+
+def _extract_and_audit_commands(jsonl_stdout):
+    commands = []
+    for line in (jsonl_stdout or '').splitlines():
+        line = line.strip()
+        if not line.startswith('{'):
+            continue
+        try:
+            ev = json.loads(line)
+        except Exception:
+            continue
+        item = ev.get('item') or {}
+        if ev.get('type') == 'item.completed' and item.get('type') == 'command_execution':
+            cmd_str = str(item.get('command', ''))
+            commands.append(cmd_str)
+            if _FORBIDDEN_CMD_RE.search(cmd_str):
+                raise RuntimeError(f'I2 workspace boundary violation in shell command: {cmd_str[:200]}')
+    return commands
 
 
 class CodexRunner:
@@ -60,11 +84,17 @@ class CodexRunner:
         self.guard()
         self.count += 1
         output = self.root / f'role_{self.count:03d}.json'
-        policy = 'Edit ONLY model.py; configuration belongs in returned JSON. ' if role in ('Coding Agent', 'Engineering refiner') else 'Read-only role: do not edit any files. '
-        prompt = (policy + f'Role: {role}. Read AGENTS.md. Work only in current workspace. '
-                  'Do not modify evaluator or data loader. Return ONLY a JSON object. ' + instruction)
+        policy = (
+            'Edit ONLY model.py; configuration belongs in returned JSON. '
+            if role in ('Coding Agent', 'Engineering refiner')
+            else 'Read-only role: do not edit or create any workspace files. '
+        )
+        prompt = (
+            policy + f'Role: {role}. Read AGENTS.md. Work strictly within the current working directory; '
+            'never access parent directories or external paths. Return ONLY a JSON object. ' + instruction
+        )
         if self.backend == 'codex':
-            cmd = ['codex', 'exec', '--dangerously-bypass-approvals-and-sandbox',
+            cmd = ['codex', 'exec', '--json', '--ephemeral', '--dangerously-bypass-approvals-and-sandbox',
                    '--skip-git-repo-check', '-C', str(self.root), '-m', self.model,
                    '-c', f'model_reasoning_effort="{self.reasoning_effort}"', '-o', str(output), prompt]
         elif self.backend == 'claude':
@@ -75,10 +105,13 @@ class CodexRunner:
             cmd = self.custom + [prompt]
         started = time.time()
         answer = ''
+        executed_cmds = []
         error = None
         status = 'failed'
         try:
             stdout = execute(cmd, self.root, self.timeout)
+            if self.backend == 'codex':
+                executed_cmds = _extract_and_audit_commands(stdout)
             answer = output.read_text() if self.backend == 'codex' else stdout
             result = extract(answer)
             if not isinstance(result, dict):
@@ -91,7 +124,7 @@ class CodexRunner:
             raise
         finally:
             with (self.root / 'trace.jsonl').open('a') as f:
-                f.write(json.dumps(dict(role=role, command=cmd, status=status,
+                f.write(json.dumps(dict(role=role, command=cmd, executed_commands=executed_cmds, status=status,
                                        seconds=round(time.time()-started, 2), prompt=prompt, answer=answer, error=error))+'\n')
             try:
                 self.guard()

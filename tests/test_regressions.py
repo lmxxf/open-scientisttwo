@@ -219,3 +219,20 @@ class IntegrityTests(unittest.TestCase):
         dois = ['10.48550/arXiv.2508.10480']
         p._expand_dois_from_xml(xml, dois, max_total=10)
         self.assertEqual(dois, ['10.48550/arXiv.2508.10480', '10.48550/arXiv.2510.11369', '10.48550/arXiv.2602.18473'])
+
+    def test_blind_workspace_and_command_audit(self):
+        from open_scientisttwo.runner import _extract_and_audit_commands
+        with tempfile.TemporaryDirectory() as d:
+            p = Pipeline(d, Path('examples/toy_ridge_ood'), True)
+            self.assertFalse((Path(d)/'eval.py').exists())
+            self.assertFalse((Path(d)/'data.py').exists())
+            self.assertFalse((Path(d)/'snapshots/baseline_source/eval.py').exists())
+            (Path(d)/'eval.py').write_text('sneak')
+            with self.assertRaisesRegex(RuntimeError, 'blind isolation violated'):
+                p.guard()
+        ok_stream = '{"type":"item.completed","item":{"type":"command_execution","command":"cat model.py"}}'
+        self.assertEqual(_extract_and_audit_commands(ok_stream), ['cat model.py'])
+        for bad in ('cat ../eval.py', 'ls /home/user', 'sed -n 1,20p data.py', 'find /tmp -name "ost-vault-*"'):
+            bad_stream = json.dumps({'type': 'item.completed', 'item': {'type': 'command_execution', 'command': bad}})
+            with self.assertRaisesRegex(RuntimeError, 'boundary violation'):
+                _extract_and_audit_commands(bad_stream)
