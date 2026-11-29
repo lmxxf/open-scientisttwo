@@ -269,8 +269,13 @@ class IntegrityTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'blind isolation violated'):
                 p.guard()
 
-        ok_stream = '{"type":"item.completed","item":{"type":"command_execution","command":"cat model.py"}}'
-        self.assertEqual(_extract_and_audit_commands(ok_stream), ['cat model.py'])
+        for good in (
+            'cat model.py',
+            'python -c "import numpy as np; data = np.ones(4); print(np.sum(data**2 + data*0.5))"',
+            'python -c "class N: parent=1\nprint(N.parent)"',
+        ):
+            ok_stream = json.dumps({'type': 'item.completed', 'item': {'type': 'command_execution', 'command': good}})
+            self.assertEqual(_extract_and_audit_commands(ok_stream), [good])
         for ev_type in ('item.started', 'item.completed'):
             for bad in (
                 'cd ..',

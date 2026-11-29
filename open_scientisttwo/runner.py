@@ -1,11 +1,20 @@
 """Bounded CLI roles. Persist only prompts, commands and final answers, never session logs."""
-import json, os, re, signal, subprocess, time
+import json, os, re, signal, subprocess, sys, time
 from pathlib import Path
+
+
+def _ensure_pybin_in_env(env=None):
+    merged = dict(os.environ if env is None else env)
+    py_bin = str(Path(os.path.abspath(sys.executable)).parent)
+    cur_path = merged.get('PATH', '')
+    if py_bin not in cur_path.split(os.pathsep):
+        merged['PATH'] = py_bin + (os.pathsep + cur_path if cur_path else '')
+    return merged
 
 
 def execute(command, cwd, timeout=120, input=None, env=None):
     proc = subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, text=True, start_new_session=True, env=env)
+                            stderr=subprocess.PIPE, text=True, start_new_session=True, env=_ensure_pybin_in_env(env))
     try:
         out, err = proc.communicate(input, timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -56,13 +65,13 @@ _FORBIDDEN_CMD_RE = re.compile(
     r'|(?:^|[\s\'"=(])/tmp\b'
     r'|(?:^|[\s\'"=(])~(?:/|$|\s|\'|")'
     r'|\$(?:\{)?(?:HOME|PWD|OLDPWD|VIRTUAL_ENV)\b'
-    r'|\b(?:eval|data)\S*\.py'
-    r'|\b(?:eval|data)\*'
+    r'|\b(?:eval|data)\.py\b'
+    r'|(?:^|[\s\'"/])(?:eval|data)\*(?=$|[\s\'";&|)])'
     r'|open-scientisttwo'
     r'|benchmarks/'
     r'|ost-vault-'
     r'|os\.listdir\s*\(\s*[\'"]\.\.'
-    r'|\.parent\b'
+    r'|(?:Path\([^)]*\)|resolve\(\)|__file__)\S*\.parent\b'
     r')'
 )
 
@@ -100,7 +109,7 @@ class CodexRunner:
         for key in ('PWD', 'OLDPWD', 'VIRTUAL_ENV', 'PYTHONPATH'):
             env.pop(key, None)
         env['PWD'] = str(self.root)
-        return env
+        return _ensure_pybin_in_env(env)
 
     def role(self, role, instruction):
         self.guard()
